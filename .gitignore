@@ -47,4 +47,4 @@ android/captures/
 *.apk
 *.aab
 *.ap_
-
+dist
