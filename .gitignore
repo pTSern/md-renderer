@@ -1,5 +1,7 @@
-# Rust build artifacts
+# Rust build & release artifacts
 /target/
+/dist/
+mdviewer-windows-x64.zip
 **/*.rs.bk
 *.pdb
 
@@ -35,7 +37,6 @@ $RECYCLE.BIN/
 *.user
 *.userosscache
 *.sln.docstates
-dist/
 
 # Android / Gradle build artifacts
 android/.gradle/
@@ -47,4 +48,4 @@ android/captures/
 *.apk
 *.aab
 *.ap_
-dist
+
