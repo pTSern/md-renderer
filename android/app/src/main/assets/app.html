@@ -1576,6 +1576,11 @@
       display: flex;
       align-items: center;
       gap: 4px;
+      touch-action: manipulation;
+    }
+    body.is-android .code-copy-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
     }
     .code-copy-btn:hover { background: var(--border); color: var(--text-primary); }
 
@@ -2038,7 +2043,8 @@
       padding: 2px 7px;
       border-radius: 4px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-      white-space: nowrap;
+      white-space: pre;
+      text-align: center;
     }
 
     /* Subgraph Cluster Frame */
@@ -2213,6 +2219,7 @@
       font-weight: 600;
       font-family: var(--font-ui);
       line-height: 1.35;
+      white-space: pre-line;
       max-width: 130px;
       text-align: center;
       pointer-events: none;
@@ -5714,7 +5721,7 @@
         escaped = escaped.replace(/(=&gt;|-&gt;|::|==|!=|&lt;=|&gt;=)/g, m => save(`<span class="tok-op">${m}</span>`));
 
         for (let i = tokens.length - 1; i >= 0; i--) {
-          escaped = escaped.replace(`___TOK${i}___`, tokens[i]);
+          escaped = escaped.replace(`___TOK${i}___`, () => tokens[i]);
         }
         return escaped;
       }
@@ -6521,7 +6528,7 @@
             else if (openSym === '(') shape = 'round';
             else shape = 'rect';
 
-            const label = m[4].trim().replace(/\\n/g, '\n');
+            const label = m[4].trim().replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n');
             return { id, label, shape };
           }
           const simple = str.match(/^([a-zA-Z0-9_\-]+)$/);
@@ -6548,7 +6555,7 @@
           const sgMatch = line.match(/^subgraph\s+([a-zA-Z0-9_\-]+)(?:\s*\[\s*(["']?)([\s\S]*?)\2\s*\])?/i);
           if (sgMatch) {
             const id = sgMatch[1];
-            const title = (sgMatch[3] !== undefined ? sgMatch[3] : id).replace(/\\n/g, '\n').trim();
+            const title = (sgMatch[3] !== undefined ? sgMatch[3] : id).replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n').trim();
             currentSubgraph = { id, title, nodeIds: [] };
             subgraphs.push(currentSubgraph);
             continue;
@@ -6571,10 +6578,10 @@
 
             if (edgeMatch[2]) {
               edgeType = edgeMatch[2];
-              edgeLabel = (edgeMatch[4] || '').trim();
+              edgeLabel = (edgeMatch[4] || '').replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n').trim();
             } else if (edgeMatch[5]) {
               const fullToken = edgeMatch[5];
-              edgeLabel = (edgeMatch[6] || edgeMatch[7] || edgeMatch[8] || edgeMatch[9] || '').trim();
+              edgeLabel = (edgeMatch[6] || edgeMatch[7] || edgeMatch[8] || edgeMatch[9] || '').replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n').trim();
               if (fullToken.includes('==>')) edgeType = '==>';
               else if (fullToken.includes('.->')) edgeType = '-.->';
               else if (fullToken.includes('---')) edgeType = '---';
@@ -7965,6 +7972,16 @@
         return out;
       },
 
+      replaceBrTags(str) {
+        if (!str) return '';
+        return str.replace(/(\\*)(&lt;br\s*\/?&gt;)/gi, (_, slashes, tag) => {
+          if (slashes.length % 2 === 1) {
+            return slashes.slice(0, -1) + tag;
+          }
+          return slashes + '<br>';
+        });
+      },
+
       inline(text) {
         if (!text) return '';
         let s = text
@@ -8001,9 +8018,13 @@
         });
         s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
           const id = links.length;
-          links.push(`<a href="${url}" target="_blank">${txt}</a>`);
+          const formattedTxt = SimpleMarkdown.replaceBrTags(txt);
+          links.push(`<a href="${url}" target="_blank">${formattedTxt}</a>`);
           return `\x1aLINK${id}\x1a`;
         });
+
+        // 2.5. Convert HTML line breaks (<br>, <br/>, <br />) outside inline code and URLs
+        s = SimpleMarkdown.replaceBrTags(s);
 
         // 3. Bold and Italic formatting
         s = s.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
@@ -8177,9 +8198,15 @@
         const highlighted = CodeHighlighter.highlight(code, lang);
         const lineCount = code.split('\n').length;
         const lineNumbersHtml = Array.from({ length: lineCount }, (_, i) => i + 1).join('<br>');
+        let encodedRawCode = '';
+        try {
+          encodedRawCode = encodeURIComponent(code);
+        } catch (_) {
+          encodedRawCode = '';
+        }
 
         return `
-          <div class="code-box"${lineAttr}>
+          <div class="code-box"${lineAttr}${encodedRawCode ? ` data-raw-code="${encodedRawCode}"` : ''}>
             <div class="code-box-header">
               <div class="code-box-left">
                 <div class="code-box-mac-dots">
@@ -8187,9 +8214,9 @@
                   <span class="mac-dot yellow"></span>
                   <span class="mac-dot green"></span>
                 </div>
-                <span class="code-box-lang">${displayLang}</span>
+                <span class="code-box-lang">${escapeHtml(displayLang)}</span>
               </div>
-              <button class="code-copy-btn" onclick="App.copyCode(this)">
+              <button class="code-copy-btn" type="button" onclick="App.copyCode(this)">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -8903,8 +8930,10 @@
         const yankText = text.substring(info.lineStart, Math.min(text.length, endPos + 1));
         this.register = { text: yankText, isLine: true };
         if (this.isCopyToYank()) {
-          navigator.clipboard.writeText(yankText).catch(() => {});
-          if (this.app) this.app.showToast(`Yanked ${linesCounted} line(s) to system clipboard`);
+          if (this.app) {
+            this.app.copyText(yankText);
+            this.app.showToast(`Yanked ${linesCounted} line(s) to system clipboard`);
+          }
         } else {
           if (this.app) this.app.showToast(`Yanked ${linesCounted} line(s) (Vim only)`);
         }
@@ -8912,14 +8941,16 @@
 
       paste(before = false) {
         if (!this.register.text) {
-          navigator.clipboard.readText().then(text => {
-            if (text) {
-              this.saveSnapshot();
-              const pos = this.editorEl.selectionStart;
-              this.spliceText(pos, 0, text);
-              this.setCursor(pos + text.length);
-            }
-          }).catch(() => {});
+          if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+            navigator.clipboard.readText().then(text => {
+              if (text) {
+                this.saveSnapshot();
+                const pos = this.editorEl.selectionStart;
+                this.spliceText(pos, 0, text);
+                this.setCursor(pos + text.length);
+              }
+            }).catch(() => {});
+          }
           return;
         }
 
@@ -9194,8 +9225,10 @@
               else if (op === 'y') {
                 this.register = { text: text.substring(start, end), isLine: false };
                 if (this.isCopyToYank()) {
-                  navigator.clipboard.writeText(this.register.text).catch(() => {});
-                  if (this.app) this.app.showToast('Yanked to system clipboard');
+                  if (this.app) {
+                    this.app.copyText(this.register.text);
+                    this.app.showToast('Yanked to system clipboard');
+                  }
                 } else {
                   if (this.app) this.app.showToast('Yanked (Vim only)');
                 }
@@ -9236,8 +9269,10 @@
             const max = Math.max(startPos, targetPos);
             this.register = { text: this.editorEl.value.substring(min, max), isLine: false };
             if (this.isCopyToYank()) {
-              navigator.clipboard.writeText(this.register.text).catch(() => {});
-              if (this.app) this.app.showToast('Yanked to system clipboard');
+              if (this.app) {
+                this.app.copyText(this.register.text);
+                this.app.showToast('Yanked to system clipboard');
+              }
             } else {
               if (this.app) this.app.showToast('Yanked (Vim only)');
             }
@@ -9472,8 +9507,10 @@
           const sel = this.editorEl.value.substring(this.editorEl.selectionStart, this.editorEl.selectionEnd);
           this.register = { text: sel, isLine: this.mode === 'VISUAL_LINE' };
           if (this.isCopyToYank()) {
-            navigator.clipboard.writeText(sel).catch(() => {});
-            if (this.app) this.app.showToast('Yanked to system clipboard');
+            if (this.app) {
+              this.app.copyText(sel);
+              this.app.showToast('Yanked to system clipboard');
+            }
           } else {
             if (this.app) this.app.showToast('Yanked (Vim only)');
           }
@@ -10982,9 +11019,7 @@
             ? (this.app.keybindings.settings.is_copy_to_yank === true || this.app.keybindings.settings.is_copy_to_yank === 'true')
             : true;
           if (copyToYank) {
-            navigator.clipboard.writeText(wordToCopy).then(() => {
-              this.app.showToast(`Yanked word "${wordToCopy}"`);
-            }).catch(() => {
+            this.app.copyText(wordToCopy).then(() => {
               this.app.showToast(`Yanked word "${wordToCopy}"`);
             });
           } else {
@@ -11038,10 +11073,8 @@
           : true;
 
         if (copyToYank) {
-          navigator.clipboard.writeText(textToCopy).then(() => {
+          this.app.copyText(textToCopy).then(() => {
             this.app.showToast(`Yanked ${lineCount} line(s) to system clipboard`);
-          }).catch(() => {
-            this.app.showToast(`Yanked to system clipboard`);
           });
         } else {
           this.app.showToast(`Yanked ${lineCount} line(s) (Vim only)`);
@@ -12106,7 +12139,11 @@
 
       copyResult() {
         if (!this.lastTranslation) return;
-        navigator.clipboard.writeText(this.lastTranslation).then(() => {
+        const copyFn = (this.app && typeof this.app.copyText === 'function')
+          ? this.app.copyText(this.lastTranslation)
+          : (typeof App !== 'undefined' ? App.copyText(this.lastTranslation) : Promise.resolve(false));
+        copyFn.then((ok) => {
+          if (!ok) return;
           const icon = document.getElementById('popover-copy-icon');
           const text = document.getElementById('popover-copy-text');
           if (icon && text) {
@@ -13233,9 +13270,12 @@
       copyMessage(index) {
         const s = this.getActiveSession();
         if (s && s.messages[index]) {
-          navigator.clipboard.writeText(s.messages[index].content).then(() => {
-            if (this.app) this.app.showToast('Copied to clipboard');
-          });
+          const copier = this.app || (typeof App !== 'undefined' ? App : null);
+          if (copier && typeof copier.copyText === 'function') {
+            copier.copyText(s.messages[index].content).then((ok) => {
+              if (ok && this.app) this.app.showToast('Copied to clipboard');
+            });
+          }
         }
       },
 
@@ -13736,9 +13776,9 @@
       },
 
       copyActivePath() {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(this.activePath).then(() => {
-            if (typeof App !== 'undefined') App.showToast(`Copied path: ${this.activePath}`);
+        if (typeof App !== 'undefined' && typeof App.copyText === 'function') {
+          App.copyText(this.activePath).then((ok) => {
+            if (ok) App.showToast(`Copied path: ${this.activePath}`);
           });
         }
       },
@@ -14229,11 +14269,13 @@
       copyActiveFileContent(btn) {
         const file = this.files[this.activeFileIndex];
         if (!file) return;
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(this.editorEl.value).then(() => {
+        this.copyText(this.editorEl.value).then((ok) => {
+          if (ok) {
             this.showToast('📋 Copied document content');
-          });
-        }
+          } else {
+            this.showToast('Failed to copy document content');
+          }
+        });
       },
 
       getTabSize() {
@@ -15220,6 +15262,9 @@
               if (typeof AiAgent !== 'undefined') {
                 AiAgent.onChatResponse(data);
               }
+              break;
+            case 'clipboard_copied':
+              this.handleClipboardCopied(data);
               break;
             case 'error':
               alert('Error: ' + data.message);
@@ -17458,20 +17503,147 @@
         this.showToast(`Kept local version of "${file.name}"`);
       },
 
+      _clipboardRequests: new Map(),
+      _clipboardReqSeq: 0,
+
+      handleClipboardCopied(data) {
+        let payload = {};
+        if (data && data.json) {
+          try {
+            payload = typeof data.json === 'string' ? JSON.parse(data.json) : data.json;
+          } catch (_) {
+            payload = {};
+          }
+        }
+        const reqId = payload.req_id || (data && data.req_id) || '';
+        const ok = payload.ok === true || (payload.ok === undefined && data && data.content === 'ok');
+        const pending = reqId ? this._clipboardRequests.get(reqId) : null;
+        if (pending) {
+          clearTimeout(pending.timer);
+          this._clipboardRequests.delete(reqId);
+          pending.resolve(Boolean(ok));
+        }
+      },
+
+      fallbackExecCommandCopy(text) {
+        try {
+          const prevActive = document.activeElement;
+          const prevPreviewScroll = this.previewPaneEl ? this.previewPaneEl.scrollTop : null;
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          textarea.style.opacity = '0';
+          textarea.style.pointerEvents = 'none';
+          textarea.style.userSelect = 'text';
+          textarea.style.webkitUserSelect = 'text';
+          document.body.appendChild(textarea);
+          textarea.focus({ preventScroll: true });
+          textarea.select();
+          try {
+            textarea.setSelectionRange(0, textarea.value.length);
+          } catch (_) {}
+          let copied = false;
+          try {
+            copied = document.execCommand('copy');
+          } catch (_) {
+            copied = false;
+          }
+          document.body.removeChild(textarea);
+          if (prevActive && prevActive !== document.body && typeof prevActive.focus === 'function') {
+            try { prevActive.focus({ preventScroll: true }); } catch (_) {}
+          }
+          if (prevPreviewScroll !== null && this.previewPaneEl) {
+            this.previewPaneEl.scrollTop = prevPreviewScroll;
+          }
+          return Boolean(copied);
+        } catch (_) {
+          return false;
+        }
+      },
+
+      async copyText(text) {
+        const str = text === undefined || text === null ? '' : String(text);
+
+        // 1. Native Host Clipboard Bridge (Windows Win32 / Android ClipboardManager)
+        const hasNativeBridge = Boolean(
+          window.ipc ||
+          (window.AndroidBridge && typeof window.AndroidBridge.postMessage === 'function')
+        );
+        if (hasNativeBridge) {
+          const nativeOk = await new Promise((resolve) => {
+            const reqId = 'clip_' + (++this._clipboardReqSeq) + '_' + Date.now();
+            const timer = setTimeout(() => {
+              if (this._clipboardRequests.has(reqId)) {
+                this._clipboardRequests.delete(reqId);
+                resolve(false);
+              }
+            }, 600);
+            this._clipboardRequests.set(reqId, { resolve, timer });
+            try {
+              this.sendIpc('copy_to_clipboard', { content: str, req_id: reqId });
+            } catch (_) {
+              clearTimeout(timer);
+              this._clipboardRequests.delete(reqId);
+              resolve(false);
+            }
+          });
+          if (nativeOk) return true;
+        }
+
+        // 2. Modern Web Clipboard API (secure browser contexts)
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(str);
+            return true;
+          } catch (_) {}
+        }
+
+        // 3. Legacy DOM execCommand('copy') fallback
+        return this.fallbackExecCommandCopy(str);
+      },
+
       copyCode(btn) {
+        if (!btn) return;
         const codeBox = btn.closest('.code-box');
         if (!codeBox) return;
-        const codeEl = codeBox.querySelector('.code-body code');
-        if (!codeEl) return;
-        navigator.clipboard.writeText(codeEl.innerText).then(() => {
+
+        let text = '';
+        const rawAttr = codeBox.getAttribute('data-raw-code');
+        if (rawAttr !== null) {
+          try {
+            text = decodeURIComponent(rawAttr);
+          } catch (_) {
+            const codeEl = codeBox.querySelector('.code-body code');
+            text = codeEl ? (codeEl.textContent || codeEl.innerText || '') : '';
+          }
+        } else {
+          const codeEl = codeBox.querySelector('.code-body code');
+          if (!codeEl) return;
+          text = codeEl.textContent || codeEl.innerText || '';
+        }
+
+        this.copyText(text).then((ok) => {
           const span = btn.querySelector('span');
-          const orig = span.innerText;
-          span.innerText = 'Copied! ✓';
-          btn.style.color = 'var(--success)';
-          setTimeout(() => {
-            span.innerText = orig;
-            btn.style.color = '';
-          }, 1500);
+          if (ok) {
+            if (span) {
+              if (!btn.dataset.origLabel) {
+                btn.dataset.origLabel = span.textContent || 'Copy';
+              }
+              span.textContent = 'Copied! ✓';
+            }
+            btn.style.color = 'var(--success)';
+            if (btn._copyTimer) clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(() => {
+              if (span) span.textContent = btn.dataset.origLabel || 'Copy';
+              btn.style.color = '';
+              btn._copyTimer = null;
+            }, 1500);
+          } else {
+            this.showToast('Failed to copy code to clipboard');
+          }
         });
       },
 

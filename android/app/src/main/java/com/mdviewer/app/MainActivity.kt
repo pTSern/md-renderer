@@ -1,6 +1,8 @@
 package com.mdviewer.app
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -409,6 +411,41 @@ class MainActivity : AppCompatActivity() {
                     "close_window" -> {
                         runOnUiThread {
                             finish()
+                        }
+                    }
+
+                    "copy_to_clipboard" -> {
+                        val content = data.optString("content", "")
+                        val reqId = data.optString("req_id", "")
+                        runOnUiThread {
+                            var ok = false
+                            var errMsg: String? = null
+                            try {
+                                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                if (clipboard != null) {
+                                    val clip = ClipData.newPlainText("MDViewer", content)
+                                    clipboard.setPrimaryClip(clip)
+                                    ok = true
+                                } else {
+                                    errMsg = "Clipboard service unavailable"
+                                }
+                            } catch (e: Exception) {
+                                Log.e("MDViewer", "Failed to copy to clipboard", e)
+                                errMsg = e.message ?: "Clipboard copy failed"
+                            }
+
+                            val payload = JSONObject().apply {
+                                put("req_id", reqId)
+                                put("ok", ok)
+                                if (errMsg != null) put("error", errMsg)
+                            }
+                            val resp = JSONObject().apply {
+                                put("type", "clipboard_copied")
+                                put("content", if (ok) "ok" else "error")
+                                if (errMsg != null) put("message", errMsg)
+                                put("json", payload.toString())
+                            }
+                            sendToWeb(resp.toString())
                         }
                     }
 

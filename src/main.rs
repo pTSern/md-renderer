@@ -495,6 +495,82 @@ unsafe extern "system" {
     fn DisconnectNamedPipe(hNamedPipe: isize) -> i32;
     fn CloseHandle(hObject: isize) -> i32;
     fn GetLastError() -> u32;
+    fn GlobalAlloc(uFlags: u32, dwBytes: usize) -> *mut std::ffi::c_void;
+    fn GlobalLock(hMem: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
+    fn GlobalUnlock(hMem: *mut std::ffi::c_void) -> i32;
+    fn GlobalFree(hMem: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
+}
+
+#[cfg(target_os = "windows")]
+#[link(name = "user32")]
+unsafe extern "system" {
+    fn OpenClipboard(hWndNewOwner: isize) -> i32;
+    fn EmptyClipboard() -> i32;
+    fn SetClipboardData(uFormat: u32, hMem: *mut std::ffi::c_void) -> *mut std::ffi::c_void;
+    fn CloseClipboard() -> i32;
+}
+
+fn encode_utf16_nul(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[cfg(target_os = "windows")]
+fn set_clipboard_text(text: &str) -> Result<(), String> {
+    const CF_UNICODETEXT: u32 = 13;
+    const GMEM_MOVEABLE: u32 = 0x0002;
+
+    let utf16 = encode_utf16_nul(text);
+    let byte_len = utf16.len() * std::mem::size_of::<u16>();
+
+    unsafe {
+        let hmem = GlobalAlloc(GMEM_MOVEABLE, byte_len);
+        if hmem.is_null() {
+            return Err("GlobalAlloc failed for clipboard buffer".to_string());
+        }
+
+        let ptr = GlobalLock(hmem);
+        if ptr.is_null() {
+            GlobalFree(hmem);
+            return Err("GlobalLock failed for clipboard buffer".to_string());
+        }
+
+        std::ptr::copy_nonoverlapping(utf16.as_ptr(), ptr as *mut u16, utf16.len());
+        GlobalUnlock(hmem);
+
+        let mut opened = false;
+        for _ in 0..10 {
+            if OpenClipboard(0) != 0 {
+                opened = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+
+        if !opened {
+            GlobalFree(hmem);
+            return Err("Failed to open Windows clipboard".to_string());
+        }
+
+        if EmptyClipboard() == 0 {
+            CloseClipboard();
+            GlobalFree(hmem);
+            return Err("Failed to empty Windows clipboard".to_string());
+        }
+
+        let res = SetClipboardData(CF_UNICODETEXT, hmem);
+        CloseClipboard();
+        if res.is_null() {
+            GlobalFree(hmem);
+            return Err("Failed to write text to Windows clipboard".to_string());
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(not(target_os = "windows"))]
+fn set_clipboard_text(_text: &str) -> Result<(), String> {
+    Err("Native clipboard unsupported on this OS".to_string())
 }
 
 #[derive(Debug)]
@@ -1899,6 +1975,51 @@ fn main() {
                             });
                         }
 
+                        "copy_to_clipboard" => {
+                            let text = request.content.unwrap_or_default();
+                            let req_id = request.req_id;
+                            match set_clipboard_text(&text) {
+                                Ok(_) => {
+                                    let payload = serde_json::json!({
+                                        "req_id": req_id,
+                                        "ok": true,
+                                    });
+                                    send_to_webview(
+                                        wv,
+                                        &IpcResponse {
+                                            response_type: "clipboard_copied",
+                                            path: None,
+                                            name: None,
+                                            content: Some("ok".to_string()),
+                                            message: None,
+                                            json: Some(payload.to_string()),
+                                            mtime: None,
+                                        },
+                                    );
+                                }
+                                Err(e) => {
+                                    log_error!("Failed to copy to clipboard: {}", e);
+                                    let payload = serde_json::json!({
+                                        "req_id": req_id,
+                                        "ok": false,
+                                        "error": e,
+                                    });
+                                    send_to_webview(
+                                        wv,
+                                        &IpcResponse {
+                                            response_type: "clipboard_copied",
+                                            path: None,
+                                            name: None,
+                                            content: Some("error".to_string()),
+                                            message: Some(e),
+                                            json: Some(payload.to_string()),
+                                            mtime: None,
+                                        },
+                                    );
+                                }
+                            }
+                        }
+
                         _ => {}
                     }
                 }
@@ -2199,5 +2320,16 @@ mod tests {
 
         let _ = fs::remove_file(&test_file);
         let _ = fs::remove_dir_all(&temp_dir);
+    }
+
+    #[test]
+    fn test_encode_utf16_nul() {
+        let encoded = encode_utf16_nul("Write-Host \"Hi\"\nTiếng Việt 🚀");
+        assert_eq!(*encoded.last().unwrap(), 0u16);
+        let decoded = String::from_utf16(&encoded[..encoded.len() - 1]).unwrap();
+        assert_eq!(decoded, "Write-Host \"Hi\"\nTiếng Việt 🚀");
+
+        let empty = encode_utf16_nul("");
+        assert_eq!(empty, vec![0u16]);
     }
 }
