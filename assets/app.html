@@ -437,22 +437,65 @@
     .editor-container {
       display: flex;
       flex: 1;
+      min-height: 0;
       height: 100%;
       overflow: hidden;
       position: relative;
     }
+    .editor-perf-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(249, 226, 175, 0.12);
+      border-bottom: 1px solid rgba(249, 226, 175, 0.35);
+      color: var(--warning);
+      font-size: 11.5px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .editor-perf-msg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .editor-perf-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .line-numbers {
       width: 44px;
-      padding: 16px 6px 16px 0;
+      min-width: 44px;
+      flex-shrink: 0;
+      padding: 0 6px 0 0;
       background-color: var(--bg-secondary);
       color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: var(--editor-font-size, 12.5px);
+      font-size: var(--editor-font-size, 13px);
       line-height: 1.6;
       text-align: right;
       overflow: hidden;
       user-select: none;
       border-right: 1px solid var(--border-light);
+      position: relative;
+    }
+    .line-numbers-spacer {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .line-numbers-viewport {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 16px;
+      white-space: pre;
+      text-align: right;
+      will-change: transform;
     }
     .editor-textarea {
       flex: 1;
@@ -471,6 +514,11 @@
       tab-size: 2;
       user-select: text;
       scroll-behavior: auto;
+    }
+    .editor-textarea.soft-wrap {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     body.vim-mode-normal .editor-textarea,
     body.vim-mode-visual .editor-textarea {
@@ -3386,12 +3434,39 @@
       line-height: 1.5;
     }
 
+    .structured-info-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(137, 180, 250, 0.1);
+      border: 1px solid rgba(137, 180, 250, 0.35);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      font-family: var(--font-ui);
+    }
+    .structured-info-banner.is-pretty-preview {
+      background: rgba(166, 227, 161, 0.1);
+      border-color: rgba(166, 227, 161, 0.35);
+    }
+    .structured-info-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .structured-code-body {
       background: var(--code-bg);
       border: 1px solid var(--border);
       border-radius: 6px;
       overflow-x: auto;
       padding: 10px 0;
+      position: relative;
     }
 
     .structured-code-pre {
@@ -3403,10 +3478,39 @@
       white-space: pre;
     }
 
+    .vcode-spacer {
+      position: relative;
+      width: 100%;
+      min-width: max-content;
+    }
+
+    .vcode-viewport {
+      position: absolute;
+      left: 0;
+      top: 0;
+      min-width: 100%;
+      width: max-content;
+      will-change: transform;
+    }
+
     .code-line {
       display: flex;
       min-width: 100%;
       padding: 1px 12px 1px 0;
+    }
+
+    .code-line.vcode-row {
+      height: var(--vcode-row-h, 24px);
+      line-height: var(--vcode-row-h, 24px);
+      padding: 0 12px 0 0;
+      align-items: center;
+      box-sizing: border-box;
+      contain: layout style;
+    }
+
+    .code-line.is-wrap-cont .line-num {
+      opacity: 0.42;
+      font-size: 11px;
     }
 
     .code-line:hover {
@@ -3424,8 +3528,9 @@
     }
 
     .line-num {
-      width: 48px;
-      min-width: 48px;
+      width: var(--vcode-gutter-w, 54px);
+      min-width: var(--vcode-gutter-w, 54px);
+      flex-shrink: 0;
       text-align: right;
       padding-right: 14px;
       color: var(--text-muted);
@@ -3437,6 +3542,45 @@
     .line-text {
       flex: 1;
       user-select: text;
+    }
+
+    .tree-load-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+      border: 1px dashed var(--border);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-family: var(--font-ui);
+    }
+    .tree-load-more button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .tree-load-more button:hover {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+    .tree-filter-status {
+      padding: 5px 10px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-family: var(--font-ui);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     /* Token highlighting colors */
@@ -4086,6 +4230,14 @@
        ========================================================================= -->
   <main class="main-container" id="main-container">
     <section class="editor-pane" id="editor-pane">
+      <div class="editor-perf-banner" id="editor-perf-banner" style="display:none;">
+        <span class="editor-perf-msg" id="editor-perf-msg"></span>
+        <div class="editor-perf-actions">
+          <button class="btn btn-sm btn-primary" id="btn-editor-beautify" onclick="CodeBeautifier.run()" title="Format document into readable lines (Ctrl+Alt+B)">⚡ Beautify</button>
+          <button class="btn btn-sm" id="btn-editor-wrap" onclick="App.toggleEditorWrap()" title="Toggle Soft Wrap in Editor">↩ Wrap: OFF</button>
+          <button class="btn btn-sm" onclick="App.dismissEditorPerfBanner()" title="Dismiss notice" style="padding:2px 6px;">✕</button>
+        </div>
+      </div>
       <div class="editor-container" id="editor-container">
         <div class="line-numbers" id="line-numbers">1</div>
         <textarea class="editor-textarea" id="editor" spellcheck="false" placeholder="Type markdown here..."></textarea>
@@ -5698,6 +5850,11 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
 
+        // Guard giant markdown code fences (>120 KB) to prevent UI stall
+        if (code.length > 120000) {
+          return escaped;
+        }
+
         const tokens = [];
         const save = (html) => {
           const id = `___TOK${tokens.length}___`;
@@ -5720,8 +5877,9 @@
         escaped = escaped.replace(/\b([a-zA-Z_]\w*)\s*(?=\()/g, m => save(`<span class="tok-fn">${m}</span>`));
         escaped = escaped.replace(/(=&gt;|-&gt;|::|==|!=|&lt;=|&gt;=)/g, m => save(`<span class="tok-op">${m}</span>`));
 
-        for (let i = tokens.length - 1; i >= 0; i--) {
-          escaped = escaped.replace(`___TOK${i}___`, () => tokens[i]);
+        // O(N) token restoration (replaces previous O(N^2) loop)
+        for (let pass = 0; pass < 4 && escaped.includes('___TOK'); pass++) {
+          escaped = escaped.replace(/___TOK(\d+)___/g, (_, idx) => tokens[Number(idx)]);
         }
         return escaped;
       }
@@ -8234,6 +8392,203 @@
     };
 
     /* =========================================================================
+       3.4. FAST LINE INDEX & VIRTUALIZED EDITOR LINE-NUMBER GUTTER
+       ========================================================================= */
+    const LineIndex = {
+      _text: null,
+      _len: -1,
+      _offsets: null,
+      _count: 1,
+      _maxLineLen: 0,
+
+      ensure(text) {
+        const str = text || '';
+        if (str === this._text && str.length === this._len && this._offsets) {
+          return { offsets: this._offsets, count: this._count, maxLineLen: this._maxLineLen };
+        }
+        const len = str.length;
+        const starts = [0];
+        let maxLineLen = 0;
+        let lineStart = 0;
+        let nl = str.indexOf('\n', 0);
+        while (nl !== -1) {
+          const lineLen = nl - lineStart;
+          if (lineLen > maxLineLen) maxLineLen = lineLen;
+          lineStart = nl + 1;
+          starts.push(lineStart);
+          nl = str.indexOf('\n', lineStart);
+        }
+        const tailLen = len - lineStart;
+        if (tailLen > maxLineLen) maxLineLen = tailLen;
+
+        this._text = str;
+        this._len = len;
+        this._offsets = Int32Array.from(starts);
+        this._count = starts.length;
+        this._maxLineLen = maxLineLen;
+        return { offsets: this._offsets, count: this._count, maxLineLen };
+      },
+
+      posToLineCol(text, pos) {
+        const str = text || '';
+        const { offsets, count } = this.ensure(str);
+        const clamped = Math.max(0, Math.min(str.length, pos || 0));
+        let lo = 0;
+        let hi = count - 1;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (offsets[mid] <= clamped) lo = mid;
+          else hi = mid - 1;
+        }
+        const lineStart = offsets[lo];
+        const lineEnd = (lo + 1 < count) ? (offsets[lo + 1] - 1) : str.length;
+        return {
+          lineIndex: lo,
+          line: lo + 1,
+          col: clamped - lineStart,
+          lineStart,
+          lineEnd
+        };
+      },
+
+      lineToPos(text, lineIndex) {
+        const { offsets, count } = this.ensure(text || '');
+        const idx = Math.max(0, Math.min(count - 1, lineIndex | 0));
+        return offsets[idx];
+      },
+
+      getLineRange(text, lineIndex) {
+        const str = text || '';
+        const { offsets, count } = this.ensure(str);
+        const idx = Math.max(0, Math.min(count - 1, lineIndex | 0));
+        const start = offsets[idx];
+        const end = (idx + 1 < count) ? (offsets[idx + 1] - 1) : str.length;
+        return { start, end, count };
+      },
+
+      countWordsFast(text) {
+        if (!text) return 0;
+        let words = 0;
+        let inWord = false;
+        const len = text.length;
+        for (let i = 0; i < len; i++) {
+          const c = text.charCodeAt(i);
+          const isSpace = (c === 32 || c === 10 || c === 13 || c === 9 || c === 12 || c === 11);
+          if (isSpace) {
+            inWord = false;
+          } else if (!inWord) {
+            inWord = true;
+            words++;
+          }
+        }
+        return words;
+      }
+    };
+
+    const EditorGutter = {
+      _spacerEl: null,
+      _viewportEl: null,
+      _lineHeight: 0,
+      _lineCount: 1,
+      _lastStart: -1,
+      _lastEnd: -1,
+      _lastCount: -1,
+
+      invalidateMetrics() {
+        this._lineHeight = 0;
+        this._lastStart = -1;
+        this._lastEnd = -1;
+      },
+
+      measureLineHeight(editorEl) {
+        if (this._lineHeight > 0) return this._lineHeight;
+        if (!editorEl) return 20.8;
+        const probe = document.createElement('div');
+        const cs = getComputedStyle(editorEl);
+        probe.style.fontFamily = cs.fontFamily || 'Consolas, monospace';
+        probe.style.fontSize = cs.fontSize || '13px';
+        probe.style.lineHeight = cs.lineHeight || '1.6';
+        probe.style.whiteSpace = 'pre';
+        probe.style.position = 'absolute';
+        probe.style.visibility = 'hidden';
+        probe.style.pointerEvents = 'none';
+        probe.textContent = '0\n'.repeat(100);
+        document.body.appendChild(probe);
+        const h = probe.getBoundingClientRect().height / 100;
+        document.body.removeChild(probe);
+        this._lineHeight = (h && h > 8) ? h : 20.8;
+        return this._lineHeight;
+      },
+
+      ensureDom(gutterEl) {
+        if (!gutterEl) return false;
+        if (!this._spacerEl || !this._viewportEl || !gutterEl.contains(this._spacerEl)) {
+          gutterEl.textContent = '';
+          const spacer = document.createElement('div');
+          spacer.className = 'line-numbers-spacer';
+          const viewport = document.createElement('div');
+          viewport.className = 'line-numbers-viewport';
+          spacer.appendChild(viewport);
+          gutterEl.appendChild(spacer);
+          this._spacerEl = spacer;
+          this._viewportEl = viewport;
+          this._lastStart = -1;
+          this._lastEnd = -1;
+        }
+        return true;
+      },
+
+      update(editorEl, gutterEl, lineCount, force = false) {
+        if (!editorEl || !gutterEl) return;
+        this._lineCount = Math.max(1, lineCount || 1);
+        if (!this.ensureDom(gutterEl)) return;
+
+        const digits = String(this._lineCount).length;
+        const widthPx = digits >= 6 ? 64 : (digits === 5 ? 56 : (digits === 4 ? 48 : 44));
+        if (gutterEl.style.width !== `${widthPx}px`) {
+          gutterEl.style.width = `${widthPx}px`;
+          gutterEl.style.minWidth = `${widthPx}px`;
+        }
+
+        const lh = this.measureLineHeight(editorEl);
+        const spacerHeight = Math.ceil(this._lineCount * lh) + 32;
+        if (force || this._lastCount !== this._lineCount || !this._spacerEl.style.height) {
+          this._spacerEl.style.height = `${spacerHeight}px`;
+          this._viewportEl.style.lineHeight = `${lh}px`;
+        }
+        this.syncScroll(editorEl, gutterEl, force);
+      },
+
+      syncScroll(editorEl, gutterEl, force = false) {
+        if (!editorEl || !gutterEl || !this.ensureDom(gutterEl)) return;
+        const scrollTop = editorEl.scrollTop || 0;
+        gutterEl.scrollTop = scrollTop;
+
+        const lh = this.measureLineHeight(editorEl);
+        const viewHeight = editorEl.clientHeight || 600;
+        const overscan = 16;
+        const maxStart = Math.max(0, this._lineCount - 1);
+        const clampedScroll = Math.max(0, Math.min(scrollTop, Math.max(0, this._lineCount * lh - viewHeight + 32)));
+        const startIdx = Math.max(0, Math.min(maxStart, Math.floor(Math.max(0, clampedScroll - 16) / lh) - overscan));
+        const endIdx = Math.max(startIdx, Math.min(this._lineCount - 1, Math.ceil((clampedScroll + viewHeight) / lh) + overscan));
+
+        if (!force && startIdx === this._lastStart && endIdx === this._lastEnd && this._lineCount === this._lastCount) {
+          return;
+        }
+        this._lastStart = startIdx;
+        this._lastEnd = endIdx;
+        this._lastCount = this._lineCount;
+
+        const nums = new Array(endIdx - startIdx + 1);
+        for (let i = startIdx; i <= endIdx; i++) {
+          nums[i - startIdx] = i + 1;
+        }
+        this._viewportEl.textContent = nums.join('\n');
+        this._viewportEl.style.transform = `translateY(${startIdx * lh}px)`;
+      }
+    };
+
+    /* =========================================================================
        3.5. NEOVIDE SMOOTH SCROLLER & VIM EDITOR ENGINE
        ========================================================================= */
     const SmoothScroller = {
@@ -8418,7 +8773,7 @@
 
         this.editorScroller = SmoothScroller.attach(this.editorEl, {
           onStep: () => {
-            this.app.lineNumbersEl.scrollTop = this.editorEl.scrollTop;
+            EditorGutter.syncScroll(this.editorEl, this.app.lineNumbersEl);
             if (this.app.mode === 'split') {
               const maxEditor = Math.max(1, this.editorEl.scrollHeight - this.editorEl.clientHeight);
               const ratio = this.editorEl.scrollTop / maxEditor;
@@ -8447,6 +8802,13 @@
 
         window.addEventListener('resize', () => {
           this._charMetrics = null;
+          if (typeof EditorGutter !== 'undefined') {
+            EditorGutter.invalidateMetrics();
+            if (this.app && this.editorEl && this.app.lineNumbersEl) {
+              const info = LineIndex.ensure(this.editorEl.value || '');
+              EditorGutter.update(this.editorEl, this.app.lineNumbersEl, info.count, true);
+            }
+          }
           this.updateCursorPosition();
         });
 
@@ -8481,25 +8843,31 @@
         document.body.appendChild(span);
         const rect = span.getBoundingClientRect();
         const w = rect.width / 50;
-        const h = rect.height || 20.8;
+        const h = EditorGutter.measureLineHeight(this.editorEl) || rect.height || 20.8;
         document.body.removeChild(span);
-        this._charMetrics = { width: w > 0 ? w : 7.8, height: h > 0 ? h : 20.8 };
+        this._charMetrics = {
+          width: w > 0 ? w : 7.8,
+          height: h > 0 ? h : 20.8,
+          paddingLeft: parseFloat(style.paddingLeft) || 16,
+          paddingTop: parseFloat(style.paddingTop) || 16
+        };
         return this._charMetrics;
       },
 
       getLineInfo(pos = this.editorEl.selectionStart) {
         const text = this.editorEl.value;
-        const lineStart = text.lastIndexOf('\n', pos - 1) + 1;
-        let lineEnd = text.indexOf('\n', pos);
-        if (lineEnd === -1) lineEnd = text.length;
-        const lineIndex = text.substring(0, lineStart).split('\n').length - 1;
+        const loc = LineIndex.posToLineCol(text, pos);
+        const lineStart = loc.lineStart;
+        const lineEnd = loc.lineEnd;
+        const lineIndex = loc.lineIndex;
+        const col = loc.col;
         const lineText = text.substring(lineStart, lineEnd);
-        const col = pos - lineStart;
 
         // First non-blank position
         let firstNonBlank = lineStart;
         for (let i = lineStart; i < lineEnd; i++) {
-          if (text[i] !== ' ' && text[i] !== '\t') {
+          const ch = text.charCodeAt(i);
+          if (ch !== 32 && ch !== 9) {
             firstNonBlank = i;
             break;
           }
@@ -8591,23 +8959,32 @@
         this.cursorEl.style.display = 'block';
 
         const pos = this.editorEl.selectionStart;
-        const info = this.getLineInfo(pos);
+        const loc = LineIndex.posToLineCol(this.editorEl.value, pos);
         const metrics = this.getCharMetrics();
 
-        let colWidth = 0;
-        for (let i = 0; i < info.col; i++) {
-          if (info.lineText[i] === '\t') colWidth += (2 - (colWidth % 2));
-          else colWidth += 1;
+        // Fast O(tabs) column width computation (avoids O(241k) char loop on inline files)
+        let colWidth = loc.col;
+        const text = this.editorEl.value;
+        let tabPos = text.indexOf('\t', loc.lineStart);
+        if (tabPos !== -1 && tabPos < pos) {
+          colWidth = 0;
+          let cur = loc.lineStart;
+          while (tabPos !== -1 && tabPos < pos) {
+            colWidth += (tabPos - cur);
+            colWidth += (2 - (colWidth % 2));
+            cur = tabPos + 1;
+            tabPos = text.indexOf('\t', cur);
+          }
+          colWidth += (pos - cur);
         }
 
-        const editorStyle = getComputedStyle(this.editorEl);
-        const paddingLeft = parseFloat(editorStyle.paddingLeft) || 16;
-        const paddingTop = parseFloat(editorStyle.paddingTop) || 16;
+        const paddingLeft = metrics.paddingLeft || 16;
+        const paddingTop = metrics.paddingTop || 16;
         const offsetLeft = this.editorEl.offsetLeft || 0;
         const offsetTop = this.editorEl.offsetTop || 0;
 
         const x = offsetLeft + paddingLeft + (colWidth * metrics.width) - this.editorEl.scrollLeft;
-        const y = offsetTop + paddingTop + (info.lineIndex * metrics.height) - this.editorEl.scrollTop;
+        const y = offsetTop + paddingTop + (loc.lineIndex * metrics.height) - this.editorEl.scrollTop;
 
         this.cursorEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
         this.cursorEl.style.width = Math.max(8, Math.round(metrics.width)) + 'px';
@@ -8734,12 +9111,14 @@
       },
 
       saveSnapshot() {
+        const val = this.editorEl.value;
+        const limit = val.length > 200000 ? 15 : this.maxUndo;
         this.undoStack.push({
-          value: this.editorEl.value,
+          value: val,
           start: this.editorEl.selectionStart,
           end: this.editorEl.selectionEnd
         });
-        if (this.undoStack.length > this.maxUndo) this.undoStack.shift();
+        while (this.undoStack.length > limit) this.undoStack.shift();
         this.redoStack = [];
       },
 
@@ -8756,7 +9135,7 @@
         this.editorEl.selectionEnd = snap.end;
         this.app.markDirty();
         this.app.updateEditor();
-        this.app.renderMarkdown();
+        this.app.schedulePreviewRender();
         this.setCursor(snap.start);
       },
 
@@ -8773,7 +9152,7 @@
         this.editorEl.selectionEnd = snap.end;
         this.app.markDirty();
         this.app.updateEditor();
-        this.app.renderMarkdown();
+        this.app.schedulePreviewRender();
         this.setCursor(snap.start);
       },
 
@@ -8782,22 +9161,20 @@
         this.editorEl.value = val.substring(0, start) + insertText + val.substring(start + deleteCount);
         this.app.markDirty();
         this.app.updateEditor();
-        this.app.renderMarkdown();
+        this.app.schedulePreviewRender();
       },
 
       moveVertical(lines) {
-        const info = this.getLineInfo();
-        const textLines = info.text.split('\n');
-        const targetLineIdx = Math.max(0, Math.min(textLines.length - 1, info.lineIndex + lines));
-        if (targetLineIdx === info.lineIndex) return;
+        const text = this.editorEl.value;
+        const loc = LineIndex.posToLineCol(text, this.editorEl.selectionStart);
+        const totalLines = LineIndex.ensure(text).count;
+        const targetLineIdx = Math.max(0, Math.min(totalLines - 1, loc.lineIndex + lines));
+        if (targetLineIdx === loc.lineIndex) return;
 
-        let targetStart = 0;
-        for (let i = 0; i < targetLineIdx; i++) {
-          targetStart += textLines[i].length + 1;
-        }
-        const targetLineText = textLines[targetLineIdx];
-        const col = Math.max(0, Math.min(Math.max(0, targetLineText.length - 1), this.preferredCol !== null ? this.preferredCol : info.col));
-        this.setCursor(targetStart + col, true);
+        const range = LineIndex.getLineRange(text, targetLineIdx);
+        const targetLineLen = range.end - range.start;
+        const col = Math.max(0, Math.min(Math.max(0, targetLineLen - 1), this.preferredCol !== null ? this.preferredCol : loc.col));
+        this.setCursor(range.start + col, true);
       },
 
       moveHorizontal(chars) {
@@ -9593,10 +9970,7 @@
         // :<number> (Jump to line)
         if (/^[0-9]+$/.test(cmd)) {
           const lineNum = parseInt(cmd, 10);
-          const lines = this.editorEl.value.split('\n');
-          const target = Math.max(0, Math.min(lines.length - 1, lineNum - 1));
-          let pos = 0;
-          for (let i = 0; i < target; i++) pos += lines[i].length + 1;
+          const pos = LineIndex.lineToPos(this.editorEl.value, Math.max(0, lineNum - 1));
           this.setCursor(pos);
           this.flashStatus(`Line ${lineNum}`);
           return;
@@ -9899,7 +10273,8 @@
           });
         } else if (fileType === 'json') {
           try {
-            const parsed = JSON.parse(App.editorEl.value);
+            const cache = JsonViewer.getParsedCache(App.editorEl.value);
+            const parsed = cache.parsed;
             if (parsed && typeof parsed === 'object') {
               const keys = Object.keys(parsed);
               keys.forEach((k, idx) => {
@@ -10116,8 +10491,26 @@
 
       jumpTo(id, syncEditor = true) {
         const previewPane = document.getElementById('preview-pane');
-        let target = document.getElementById(id);
         const heading = this.headings.find(h => h.id === id);
+
+        if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive() && heading) {
+          let jumped = false;
+          if (heading.line) {
+            jumped = VirtualCodeView.scrollToLine(heading.line);
+          } else if (heading.keyName) {
+            jumped = VirtualCodeView.scrollToJsonKey(heading.keyName);
+          }
+          if (jumped) {
+            this.activeId = id;
+            this.highlightActiveInList();
+            if (syncEditor && (App.mode === 'split' || App.mode === 'edit') && heading.line) {
+              App.jumpToLineInEditor(heading.line);
+            }
+            return;
+          }
+        }
+
+        let target = document.getElementById(id);
         if (!target && heading) {
           if (heading.el) {
             target = heading.el;
@@ -10150,18 +10543,14 @@
         if (syncEditor && (App.mode === 'split' || App.mode === 'edit')) {
           const headingText = target.innerText.trim();
           const editorText = App.editorEl.value;
-          const lines = editorText.split('\n');
-          for (let i = 0; i < lines.length; i++) {
-            if (lines[i].includes(headingText)) {
-              let pos = 0;
-              for (let j = 0; j < i; j++) pos += lines[j].length + 1;
-              if (VimMode.enabled) {
-                VimMode.setCursor(pos);
-              } else {
-                App.editorEl.selectionStart = App.editorEl.selectionEnd = pos;
-                App.scrollCursorIntoView();
-              }
-              break;
+          const idx = editorText.indexOf(headingText);
+          if (idx !== -1) {
+            if (VimMode.enabled) {
+              VimMode.setCursor(idx);
+            } else {
+              App.editorEl.selectionStart = App.editorEl.selectionEnd = idx;
+              const loc = LineIndex.posToLineCol(editorText, idx);
+              App.jumpToLineInEditor(loc.line);
             }
           }
         }
@@ -10176,9 +10565,9 @@
 
         for (let i = 0; i < this.headings.length; i++) {
           const h = this.headings[i];
-          if (h.el.offsetTop <= curScroll) {
+          if (h.el && h.el.offsetTop <= curScroll) {
             current = h;
-          } else {
+          } else if (h.el) {
             break;
           }
         }
@@ -11234,20 +11623,31 @@
           return;
         }
 
-        // 1. Find matches in raw Markdown editor content
+        // 1. Find matches in raw editor content (O(M log L) via LineIndex, capped at 10,000)
         const text = this.app ? this.app.editorEl.value : '';
         const lowerText = text.toLowerCase();
         const lowerQuery = this.query.toLowerCase();
+        const MAX_EDITOR_MATCHES = 10000;
         let idx = lowerText.indexOf(lowerQuery);
-        while (idx !== -1) {
-          const line = text.substring(0, idx).split('\n').length;
+        while (idx !== -1 && this.editorMatches.length < MAX_EDITOR_MATCHES) {
+          const line = LineIndex.posToLineCol(text, idx).line;
           this.editorMatches.push({ start: idx, end: idx + this.query.length, line });
           idx = lowerText.indexOf(lowerQuery, idx + this.query.length);
         }
 
-        // 2. Find and highlight matches in rendered preview DOM
-        if (this.app && this.app.previewEl) {
-          this.previewMatches = this.highlightDom(this.app.previewEl, this.query);
+        // 2. Find and highlight matches in rendered preview (virtualized-aware!)
+        if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive()) {
+          VirtualCodeView.setSearch(this.query);
+          this.previewMatches = [];
+        } else if (this.app && this.app.previewEl) {
+          const treeFilterEl = document.getElementById('json-tree-filter');
+          if (treeFilterEl) {
+            treeFilterEl.value = this.query;
+            JsonViewer._runFilterTree(this.query);
+            this.previewMatches = Array.from(this.app.previewEl.querySelectorAll('mark.md-search-highlight'));
+          } else {
+            this.previewMatches = this.highlightDom(this.app.previewEl, this.query);
+          }
         }
 
         const total = this.getTotalMatches();
@@ -11263,7 +11663,7 @@
             const curPos = this.app.editorEl.selectionStart || 0;
             const nearest = this.editorMatches.findIndex(m => m.start >= curPos);
             targetIdx = nearest !== -1 ? nearest : 0;
-          } else if (this.app.mode === 'preview' && typeof PreviewCursor !== 'undefined' && PreviewCursor.isEnabled()) {
+          } else if (this.app.mode === 'preview' && typeof PreviewCursor !== 'undefined' && PreviewCursor.isEnabled() && this.previewMatches.length > 0) {
             const curLine = PreviewCursor.getCurrentLine();
             const nearest = this.previewMatches.findIndex(m => {
               const block = m.closest('[data-line]');
@@ -11278,7 +11678,10 @@
       },
 
       getTotalMatches() {
-        return Math.max(this.editorMatches.length, this.previewMatches.length);
+        const vCount = (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive())
+          ? VirtualCodeView._searchMatches.length
+          : this.previewMatches.length;
+        return Math.max(this.editorMatches.length, vCount);
       },
 
       next() {
@@ -11304,8 +11707,12 @@
         this.currentIndex = (index + total) % total;
         this.updateCountUI();
 
-        // Active highlight in Preview
-        if (this.previewMatches.length > 0) {
+        // Active highlight in Virtualized Structured Code Preview
+        if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive()) {
+          if (VirtualCodeView._searchMatches.length > 0) {
+            VirtualCodeView.jumpToMatch(this.currentIndex % VirtualCodeView._searchMatches.length);
+          }
+        } else if (this.previewMatches.length > 0) {
           const prevActive = this.app.previewEl.querySelector('.md-search-highlight-active');
           if (prevActive) prevActive.classList.remove('md-search-highlight-active');
 
@@ -11328,7 +11735,7 @@
           const match = this.editorMatches[this.currentIndex % this.editorMatches.length];
           if (match) {
             this.app.editorEl.setSelectionRange(match.start, match.end);
-            const lineHeight = 20;
+            const lineHeight = EditorGutter.measureLineHeight(this.app.editorEl);
             const targetScroll = Math.max(0, (match.line - 5) * lineHeight);
             const scroller = SmoothScroller.get(this.app.editorEl);
             if (scroller) {
@@ -11365,6 +11772,9 @@
       },
 
       clearHighlightsOnly() {
+        if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive()) {
+          VirtualCodeView.clearSearch();
+        }
         if (!this.app || !this.app.previewEl) return;
         const marks = this.app.previewEl.querySelectorAll('mark.md-search-highlight');
         marks.forEach(m => {
@@ -13535,80 +13945,677 @@
     };
 
     /* =========================================================================
+       VIRTUALIZED CODE VIEWER (HIGH-FPS ENGINE FOR LARGE / INLINE JSON & TOML)
+       ========================================================================= */
+    const VirtualCodeView = {
+      LONG_LINE_THRESHOLD: 360,
+      CHUNK_TARGET: 220,
+      CHUNK_LOOKAHEAD: 40,
+      OVERSCAN: 24,
+      MAX_CSS_HEIGHT: 8000000,
+      MAX_SEARCH_MATCHES: 20000,
+
+      active: false,
+      mode: 'json',
+      rows: [],
+      paneEl: null,
+      spacerEl: null,
+      viewportEl: null,
+      rowHeight: 24,
+      scale: 1,
+      gutterWidth: 54,
+      _lastStart: -1,
+      _lastEnd: -1,
+      _rafId: null,
+      _scrollHandler: null,
+      _resizeHandler: null,
+      _htmlCache: new Map(),
+      _searchQuery: '',
+      _searchMatches: [],
+      _rowMatchesMap: new Map(),
+      _activeMatchIdx: -1,
+
+      isActive() {
+        return this.active && this.spacerEl && this.spacerEl.isConnected && this.viewportEl && this.viewportEl.isConnected;
+      },
+
+      destroy() {
+        if (this._rafId) {
+          cancelAnimationFrame(this._rafId);
+          this._rafId = null;
+        }
+        if (this.paneEl && this._scrollHandler) {
+          this.paneEl.removeEventListener('scroll', this._scrollHandler);
+        }
+        if (this._resizeHandler) {
+          window.removeEventListener('resize', this._resizeHandler);
+        }
+        this.active = false;
+        this.rows = [];
+        this.paneEl = null;
+        this.spacerEl = null;
+        this.viewportEl = null;
+        this._scrollHandler = null;
+        this._resizeHandler = null;
+        this._lastStart = -1;
+        this._lastEnd = -1;
+        this._htmlCache.clear();
+        this._searchQuery = '';
+        this._searchMatches = [];
+        this._rowMatchesMap.clear();
+        this._activeMatchIdx = -1;
+      },
+
+      buildVirtualRows(text, mode, errorLineNo = null) {
+        const str = text || '';
+        const rows = [];
+        let lineNum = 1;
+        let lineStart = 0;
+        let maxRawLineLen = 0;
+        let wrappedPhysicalLines = 0;
+        const len = str.length;
+
+        const pushPhysicalLine = (rawLine, ln) => {
+          const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+          if (line.length > maxRawLineLen) maxRawLineLen = line.length;
+          const isErr = errorLineNo === ln;
+          const isHeader = mode === 'toml' && /^\s*\[\[?[\w.\-]+\]\]?/.test(line);
+
+          if (line.length <= this.LONG_LINE_THRESHOLD) {
+            rows.push({ lineNum: ln, text: line, isCont: false, isErr, isHeader, inStr: false });
+            return;
+          }
+
+          wrappedPhysicalLines++;
+          let pos = 0;
+          let chunkIdx = 0;
+          let inStr = false;
+          let esc = false;
+          const lineLen = line.length;
+
+          while (pos < lineLen) {
+            const chunkStart = pos;
+            const chunkStartInStr = inStr;
+            const softEnd = Math.min(lineLen, chunkStart + this.CHUNK_TARGET);
+            const hardEnd = Math.min(lineLen, softEnd + this.CHUNK_LOOKAHEAD);
+            let cut = softEnd;
+            let brokeClean = false;
+
+            while (pos < hardEnd) {
+              const ch = line.charCodeAt(pos);
+              if (inStr) {
+                if (esc) {
+                  esc = false;
+                } else if (ch === 92) { // '\'
+                  esc = true;
+                } else if (ch === 34) { // '"'
+                  inStr = false;
+                }
+              } else {
+                if (ch === 34) {
+                  inStr = true;
+                }
+              }
+              pos++;
+
+              if (pos >= softEnd && !inStr && (ch === 44 || ch === 123 || ch === 125 || ch === 91 || ch === 93 || ch === 32 || ch === 9)) {
+                cut = pos;
+                brokeClean = true;
+                break;
+              }
+            }
+
+            if (!brokeClean) {
+              cut = pos;
+            }
+
+            rows.push({
+              lineNum: ln,
+              text: line.slice(chunkStart, cut),
+              isCont: chunkIdx > 0,
+              isErr,
+              isHeader: chunkIdx === 0 && isHeader,
+              inStr: chunkStartInStr
+            });
+            chunkIdx++;
+          }
+        };
+
+        let nl = str.indexOf('\n', 0);
+        while (nl !== -1) {
+          pushPhysicalLine(str.slice(lineStart, nl), lineNum);
+          lineStart = nl + 1;
+          lineNum++;
+          nl = str.indexOf('\n', lineStart);
+        }
+        pushPhysicalLine(str.slice(lineStart), lineNum);
+
+        return {
+          rows,
+          lineCount: lineNum,
+          maxRawLineLen,
+          wrappedPhysicalLines
+        };
+      },
+
+      measureRowHeight() {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const fontSize = parseFloat(rootStyle.getPropertyValue('--preview-font-size')) || 14.5;
+        return Math.max(20, Math.round(fontSize * 1.6) + 2);
+      },
+
+      mount(opts) {
+        this.destroy();
+        const spacerEl = document.getElementById('vcode-spacer');
+        const viewportEl = document.getElementById('vcode-viewport');
+        const paneEl = (typeof App !== 'undefined' && App.previewPaneEl) ? App.previewPaneEl : document.getElementById('preview-pane');
+        if (!spacerEl || !viewportEl || !paneEl) return;
+
+        this.active = true;
+        this.mode = opts.mode || 'json';
+        this.rows = opts.rows || [];
+        this.paneEl = paneEl;
+        this.spacerEl = spacerEl;
+        this.viewportEl = viewportEl;
+        this.rowHeight = this.measureRowHeight();
+        this._htmlCache.clear();
+        this._lastStart = -1;
+        this._lastEnd = -1;
+
+        const maxLineNum = this.rows.length > 0 ? this.rows[this.rows.length - 1].lineNum : 1;
+        const digits = String(maxLineNum).length;
+        this.gutterWidth = digits >= 6 ? 68 : (digits === 5 ? 60 : (digits === 4 ? 52 : 48));
+
+        const totalRawHeight = Math.max(this.rowHeight, this.rows.length * this.rowHeight);
+        this.scale = totalRawHeight > this.MAX_CSS_HEIGHT ? (this.MAX_CSS_HEIGHT / totalRawHeight) : 1;
+        const spacerHeight = Math.ceil(totalRawHeight * this.scale);
+
+        spacerEl.style.setProperty('--vcode-row-h', `${this.rowHeight}px`);
+        spacerEl.style.setProperty('--vcode-gutter-w', `${this.gutterWidth}px`);
+        spacerEl.style.height = `${spacerHeight}px`;
+
+        this._scrollHandler = () => {
+          if (this._rafId) return;
+          this._rafId = requestAnimationFrame(() => {
+            this._rafId = null;
+            this.renderWindow(false);
+          });
+        };
+        this._resizeHandler = () => {
+          if (!this.isActive()) return;
+          this.rowHeight = this.measureRowHeight();
+          const rawH = Math.max(this.rowHeight, this.rows.length * this.rowHeight);
+          this.scale = rawH > this.MAX_CSS_HEIGHT ? (this.MAX_CSS_HEIGHT / rawH) : 1;
+          this.spacerEl.style.setProperty('--vcode-row-h', `${this.rowHeight}px`);
+          this.spacerEl.style.height = `${Math.ceil(rawH * this.scale)}px`;
+          this.renderWindow(true);
+        };
+
+        this.paneEl.addEventListener('scroll', this._scrollHandler, { passive: true });
+        window.addEventListener('resize', this._resizeHandler);
+
+        this._spacerTop = null;
+        this.renderWindow(true);
+      },
+
+      getSpacerTopInPane(forceMeasure = false) {
+        if (!this.paneEl || !this.spacerEl) return 0;
+        if (!forceMeasure && typeof this._spacerTop === 'number' && !isNaN(this._spacerTop)) {
+          return this._spacerTop;
+        }
+        const paneRect = this.paneEl.getBoundingClientRect();
+        const spacerRect = this.spacerEl.getBoundingClientRect();
+        this._spacerTop = Math.max(0, (spacerRect.top - paneRect.top) + this.paneEl.scrollTop);
+        return this._spacerTop;
+      },
+
+      highlightRow(rowIdx) {
+        if (this._htmlCache.has(rowIdx)) {
+          return this._htmlCache.get(rowIdx);
+        }
+        const row = this.rows[rowIdx];
+        let html = '';
+        if (this.mode === 'toml') {
+          html = TomlViewer.highlightTomlLine(row.text);
+        } else {
+          html = JsonViewer.highlightJsonChunk(row.text, row.inStr);
+        }
+        if (this._htmlCache.size > 900) {
+          this._htmlCache.clear();
+        }
+        this._htmlCache.set(rowIdx, html);
+        return html;
+      },
+
+      renderWindow(force = false) {
+        if (!this.isActive()) return;
+        const total = this.rows.length;
+        if (total === 0) {
+          this.viewportEl.innerHTML = '';
+          return;
+        }
+
+        const spacerTop = this.getSpacerTopInPane(force);
+        const viewHeight = this.paneEl.clientHeight || window.innerHeight || 700;
+        const maxRawY = Math.max(0, total * this.rowHeight - viewHeight);
+        const scrollInCode = Math.max(0, Math.min(this.paneEl.scrollTop - spacerTop, maxRawY * this.scale));
+        const rawScrollY = scrollInCode / this.scale;
+
+        const maxStart = Math.max(0, total - 1);
+        const startIdx = Math.max(0, Math.min(maxStart, Math.floor(rawScrollY / this.rowHeight) - this.OVERSCAN));
+        const endIdx = Math.max(startIdx, Math.min(total - 1, Math.ceil((rawScrollY + viewHeight) / this.rowHeight) + this.OVERSCAN));
+
+        if (!force && startIdx === this._lastStart && endIdx === this._lastEnd) {
+          return;
+        }
+        this._lastStart = startIdx;
+        this._lastEnd = endIdx;
+
+        const parts = new Array(endIdx - startIdx + 1);
+        const idPrefix = this.mode === 'toml' ? 'toml' : 'json';
+
+        for (let i = startIdx; i <= endIdx; i++) {
+          const row = this.rows[i];
+          const highlighted = this.highlightRow(i);
+          const idAttr = row.isCont ? '' : ` id="${idPrefix}-line-${row.lineNum}"`;
+          const cls = `code-line vcode-row${row.isErr ? ' line-has-error' : ''}${row.isHeader ? ' line-toml-header' : ''}${row.isCont ? ' is-wrap-cont' : ''}`;
+          const gutterLabel = row.isCont ? '↪' : row.lineNum;
+          parts[i - startIdx] = `<div class="${cls}"${idAttr} data-vrow="${i}"><span class="line-num">${gutterLabel}</span><span class="line-text">${highlighted || ' '}</span></div>`;
+        }
+
+        this.viewportEl.innerHTML = parts.join('');
+
+        const viewportY = Math.max(0, scrollInCode - (rawScrollY - startIdx * this.rowHeight));
+        this.viewportEl.style.transform = `translateY(${Math.round(viewportY)}px)`;
+
+        // Keep horizontal scroll width synced for long lines
+        const vpWidth = this.viewportEl.scrollWidth;
+        if (vpWidth > 0) {
+          this.spacerEl.style.minWidth = `${vpWidth}px`;
+        }
+
+        if (this._searchQuery && this._rowMatchesMap.size > 0) {
+          this.applySearchMarksToViewport();
+        }
+      },
+
+      setSearch(query) {
+        this._searchQuery = (query || '').trim();
+        this._searchMatches = [];
+        this._rowMatchesMap.clear();
+        this._activeMatchIdx = -1;
+
+        if (!this._searchQuery || !this.isActive()) {
+          if (this.isActive()) this.renderWindow(true);
+          return 0;
+        }
+
+        const lowerQ = this._searchQuery.toLowerCase();
+        const qLen = lowerQ.length;
+        for (let r = 0; r < this.rows.length; r++) {
+          const text = this.rows[r].text;
+          if (!text) continue;
+          const lowerText = text.toLowerCase();
+          let pos = lowerText.indexOf(lowerQ, 0);
+          while (pos !== -1) {
+            const matchIdx = this._searchMatches.length;
+            const entry = { rowIdx: r, start: pos, end: pos + qLen, matchIdx };
+            this._searchMatches.push(entry);
+            let list = this._rowMatchesMap.get(r);
+            if (!list) {
+              list = [];
+              this._rowMatchesMap.set(r, list);
+            }
+            list.push(entry);
+            if (this._searchMatches.length >= this.MAX_SEARCH_MATCHES) break;
+            pos = lowerText.indexOf(lowerQ, pos + qLen);
+          }
+          if (this._searchMatches.length >= this.MAX_SEARCH_MATCHES) break;
+        }
+
+        this.renderWindow(true);
+        return this._searchMatches.length;
+      },
+
+      clearSearch() {
+        this._searchQuery = '';
+        this._searchMatches = [];
+        this._rowMatchesMap.clear();
+        this._activeMatchIdx = -1;
+        if (this.isActive()) {
+          this.renderWindow(true);
+        }
+      },
+
+      jumpToMatch(index) {
+        if (!this.isActive() || this._searchMatches.length === 0) return;
+        const safeIdx = ((index % this._searchMatches.length) + this._searchMatches.length) % this._searchMatches.length;
+        this._activeMatchIdx = safeIdx;
+        const match = this._searchMatches[safeIdx];
+        this.scrollToRowIndex(match.rowIdx, true);
+        this.renderWindow(true);
+      },
+
+      applySearchMarksToViewport() {
+        if (!this.viewportEl || !this._searchQuery) return;
+        const rowEls = this.viewportEl.children;
+        for (let i = 0; i < rowEls.length; i++) {
+          const rowEl = rowEls[i];
+          const rowIdx = parseInt(rowEl.getAttribute('data-vrow'), 10);
+          const matches = this._rowMatchesMap.get(rowIdx);
+          if (!matches || matches.length === 0) continue;
+
+          const textEl = rowEl.querySelector('.line-text');
+          if (!textEl) continue;
+
+          // Walk text nodes in this single row and wrap exact character ranges
+          const textNodes = [];
+          const walker = document.createTreeWalker(textEl, NodeFilter.SHOW_TEXT);
+          let curOffset = 0;
+          let tn;
+          while ((tn = walker.nextNode())) {
+            const len = tn.nodeValue.length;
+            if (len > 0) {
+              textNodes.push({ node: tn, start: curOffset, end: curOffset + len });
+              curOffset += len;
+            }
+          }
+
+          for (let n = textNodes.length - 1; n >= 0; n--) {
+            const seg = textNodes[n];
+            const overlapping = matches.filter(m => m.end > seg.start && m.start < seg.end);
+            if (overlapping.length === 0) continue;
+
+            const raw = seg.node.nodeValue;
+            const frag = document.createDocumentFragment();
+            let cursor = 0;
+            for (const m of overlapping) {
+              const s = Math.max(0, m.start - seg.start);
+              const e = Math.min(raw.length, m.end - seg.start);
+              if (s > cursor) {
+                frag.appendChild(document.createTextNode(raw.slice(cursor, s)));
+              }
+              if (e > s) {
+                const mark = document.createElement('mark');
+                mark.className = (m.matchIdx === this._activeMatchIdx)
+                  ? 'md-search-highlight md-search-highlight-active'
+                  : 'md-search-highlight';
+                mark.textContent = raw.slice(s, e);
+                frag.appendChild(mark);
+              }
+              cursor = Math.max(cursor, e);
+            }
+            if (cursor < raw.length) {
+              frag.appendChild(document.createTextNode(raw.slice(cursor)));
+            }
+            if (seg.node.parentNode) {
+              seg.node.parentNode.replaceChild(frag, seg.node);
+            }
+          }
+        }
+      },
+
+      scrollToRowIndex(rowIdx, center = true) {
+        if (!this.isActive() || this.rows.length === 0) return;
+        const clamped = Math.max(0, Math.min(this.rows.length - 1, rowIdx));
+        const spacerTop = this.getSpacerTopInPane();
+        const viewH = this.paneEl.clientHeight || 500;
+        const rowOffsetY = clamped * this.rowHeight * this.scale;
+        const targetY = Math.max(0, spacerTop + rowOffsetY - (center ? viewH * 0.35 : 16));
+        const scroller = (typeof SmoothScroller !== 'undefined') ? SmoothScroller.get(this.paneEl) : null;
+        if (scroller) scroller.scrollTo(targetY);
+        else this.paneEl.scrollTop = targetY;
+      },
+
+      scrollToLine(lineNum) {
+        if (!this.isActive() || this.rows.length === 0) return false;
+        let lo = 0;
+        let hi = this.rows.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (this.rows[mid].lineNum < lineNum) lo = mid + 1;
+          else hi = mid;
+        }
+        this.scrollToRowIndex(lo, true);
+        return true;
+      },
+
+      scrollToJsonKey(keyName) {
+        if (!this.isActive() || !keyName) return false;
+        const needle = `"${keyName}"`;
+        let bestIdx = -1;
+        let bestIndent = Infinity;
+        for (let i = 0; i < this.rows.length; i++) {
+          const t = this.rows[i].text;
+          const pos = t.indexOf(needle);
+          if (pos !== -1) {
+            const after = t.slice(pos + needle.length).trimStart();
+            if (after.startsWith(':')) {
+              const indent = t.length - t.trimStart().length;
+              if (indent < bestIndent) {
+                bestIndent = indent;
+                bestIdx = i;
+                if (indent <= 4) break;
+              }
+            }
+          }
+        }
+        if (bestIdx !== -1) {
+          this.scrollToRowIndex(bestIdx, true);
+          return true;
+        }
+        return false;
+      }
+    };
+
+    /* =========================================================================
        JSON & TOML STRUCTURED VIEWERS & BEAUTIFICATION ENGINES
        ========================================================================= */
     const JsonViewer = {
       activePath: '$',
+      TREE_PAGE_SIZE: 100,
+      MAX_TREE_EXPAND_NODES: 2500,
+      MAX_TREE_FILTER_MATCHES: 300,
+      _parseCache: new Map(),
+      _nodeMap: new Map(),
+      _nodeSeq: 0,
+      _parsedData: null,
+      _currentText: null,
+      _filterTimer: null,
+      _treeDelegated: false,
 
-      renderCode(text) {
+      getParsedCache(text) {
+        const str = text || '';
+        if (this._parseCache.has(str)) {
+          const cached = this._parseCache.get(str);
+          // Refresh LRU order
+          this._parseCache.delete(str);
+          this._parseCache.set(str, cached);
+          return cached;
+        }
+
         let parseError = null;
         let parsed = null;
         try {
-          parsed = JSON.parse(text);
+          parsed = JSON.parse(str);
         } catch (e) {
           parseError = e;
         }
 
-        let errorHtml = '';
         let errorLineNo = null;
+        let errorPosDesc = '';
         if (parseError) {
           const matchPos = parseError.message.match(/at position (\d+)/i);
           const matchLineCol = parseError.message.match(/line (\d+) column (\d+)/i);
-          let posDesc = '';
           if (matchLineCol) {
             errorLineNo = parseInt(matchLineCol[1], 10);
-            posDesc = `Line ${matchLineCol[1]}, Col ${matchLineCol[2]}`;
+            errorPosDesc = `Line ${matchLineCol[1]}, Col ${matchLineCol[2]}`;
           } else if (matchPos) {
             const pos = parseInt(matchPos[1], 10);
-            const upTo = text.substring(0, pos);
-            const lines = upTo.split('\n');
-            errorLineNo = lines.length;
-            const col = lines[lines.length - 1].length + 1;
-            posDesc = `Line ${errorLineNo}, Col ${col}`;
+            const loc = LineIndex.posToLineCol(str, pos);
+            errorLineNo = loc.line;
+            errorPosDesc = `Line ${loc.line}, Col ${loc.col + 1}`;
           }
+        }
+
+        const sizeBytes = new Blob([str]).size;
+        const sizeFormatted = sizeBytes > 1048576
+          ? (sizeBytes / 1048576).toFixed(2) + ' MB'
+          : (sizeBytes > 1024 ? (sizeBytes / 1024).toFixed(1) + ' KB' : sizeBytes + ' B');
+
+        const entry = {
+          text: str,
+          parsed,
+          parseError,
+          errorLineNo,
+          errorPosDesc,
+          sizeBytes,
+          sizeFormatted,
+          rawVirtual: null,
+          prettyCacheIndent: null,
+          prettyVirtual: null
+        };
+
+        if (this._parseCache.size >= 6) {
+          const oldestKey = this._parseCache.keys().next().value;
+          this._parseCache.delete(oldestKey);
+        }
+        this._parseCache.set(str, entry);
+        return entry;
+      },
+
+      isPrettyPreviewActive() {
+        const file = (typeof App !== 'undefined' && App.files) ? App.files[App.activeFileIndex] : null;
+        return Boolean(file && file._jsonPrettyPreview);
+      },
+
+      togglePrettyPreview() {
+        const file = (typeof App !== 'undefined' && App.files) ? App.files[App.activeFileIndex] : null;
+        if (!file) return;
+        file._jsonPrettyPreview = !file._jsonPrettyPreview;
+        if (typeof App !== 'undefined') {
+          App.renderMarkdown();
+        }
+      },
+
+      renderCode(text) {
+        const cache = this.getParsedCache(text);
+        if (!cache.rawVirtual) {
+          cache.rawVirtual = VirtualCodeView.buildVirtualRows(text, 'json', cache.errorLineNo);
+        }
+
+        const isInlineHeavy = cache.rawVirtual.maxRawLineLen > 1200 || cache.rawVirtual.wrappedPhysicalLines > 0;
+        const wantPretty = !cache.parseError && this.isPrettyPreviewActive();
+        let activeVirtual = cache.rawVirtual;
+
+        if (wantPretty) {
+          const spaces = (typeof App !== 'undefined' && App.getTabSize) ? App.getTabSize() : 4;
+          if (!cache.prettyVirtual || cache.prettyCacheIndent !== spaces) {
+            const prettyStr = JSON.stringify(cache.parsed, null, spaces);
+            cache.prettyVirtual = VirtualCodeView.buildVirtualRows(prettyStr, 'json', null);
+            cache.prettyCacheIndent = spaces;
+          }
+          activeVirtual = cache.prettyVirtual;
+        }
+
+        let errorHtml = '';
+        if (cache.parseError) {
           errorHtml = `
             <div class="structured-error-banner">
               <div style="font-weight:700; display:flex; align-items:center; gap:6px;">
-                <span>⚠️</span> <span>Invalid JSON Syntax: ${escapeHtml(parseError.message)}</span>
+                <span>⚠️</span> <span>Invalid JSON Syntax: ${escapeHtml(cache.parseError.message)}</span>
               </div>
-              ${posDesc ? `<div style="font-size:11.5px; opacity:0.85; margin-top:2px;">Location: <strong>${escapeHtml(posDesc)}</strong></div>` : ''}
+              ${cache.errorPosDesc ? `<div style="font-size:11.5px; opacity:0.85; margin-top:2px;">Location: <strong>${escapeHtml(cache.errorPosDesc)}</strong></div>` : ''}
             </div>
           `;
         }
 
-        const lines = text.split('\n');
-        const lineCount = lines.length;
-        const sizeBytes = new Blob([text]).size;
-        const sizeFormatted = sizeBytes > 1024 ? (sizeBytes / 1024).toFixed(1) + ' KB' : sizeBytes + ' B';
+        let infoBannerHtml = '';
+        if (!cache.parseError && (isInlineHeavy || wantPretty)) {
+          if (wantPretty) {
+            infoBannerHtml = `
+              <div class="structured-info-banner is-pretty-preview">
+                <span>👁 <strong>Pretty Preview (Read-Only)</strong> — showing ${activeVirtual.lineCount.toLocaleString()} formatted lines without modifying the file on disk.</span>
+                <div class="structured-info-actions">
+                  <button class="btn btn-sm" onclick="JsonViewer.togglePrettyPreview()">📄 Raw View</button>
+                  <button class="btn btn-sm btn-primary" onclick="CodeBeautifier.run()">⚡ Apply Beautify to File</button>
+                </div>
+              </div>
+            `;
+          } else {
+            infoBannerHtml = `
+              <div class="structured-info-banner">
+                <span>⚡ <strong>Inline / Long Line Detected</strong> (${cache.sizeFormatted}, max line ${cache.rawVirtual.maxRawLineLen.toLocaleString()} chars) — virtualized into ${activeVirtual.rows.length.toLocaleString()} chunks for lag-free viewing.</span>
+                <div class="structured-info-actions">
+                  <button class="btn btn-sm" onclick="JsonViewer.togglePrettyPreview()" title="Preview formatted JSON without changing the file">👁 Pretty Preview</button>
+                  <button class="btn btn-sm btn-primary" onclick="CodeBeautifier.run()" title="Format JSON directly in editor">⚡ Beautify File</button>
+                </div>
+              </div>
+            `;
+          }
+        }
 
-        const highlightedLines = lines.map((line, idx) => {
-          const lineNum = idx + 1;
-          const isErr = errorLineNo === lineNum;
-          const highlighted = this.highlightJsonLine(line);
-          return `<div class="code-line ${isErr ? 'line-has-error' : ''}" id="json-line-${lineNum}"><span class="line-num">${lineNum}</span><span class="line-text">${highlighted || ' '}</span></div>`;
-        }).join('');
+        this._pendingVirtualRows = activeVirtual.rows;
 
         return `
           <div class="structured-container">
             <div class="structured-top-bar">
               <div class="structured-info-badge">
                 <span class="badge-tag">JSON</span>
-                <span>${lineCount} lines</span>
+                <span>${activeVirtual.lineCount.toLocaleString()} lines</span>
                 <span>•</span>
-                <span>${sizeFormatted}</span>
-                ${parseError ? '<span class="badge-err">Syntax Error</span>' : '<span class="badge-ok">Valid</span>'}
+                <span>${cache.sizeFormatted}</span>
+                ${cache.parseError ? '<span class="badge-err">Syntax Error</span>' : '<span class="badge-ok">Valid</span>'}
+                ${wantPretty ? '<span class="badge-ok">Pretty View</span>' : ''}
               </div>
               <div class="structured-actions">
+                ${!cache.parseError && (isInlineHeavy || wantPretty) ? `<button class="btn btn-sm" onclick="JsonViewer.togglePrettyPreview()" title="Toggle Read-Only Pretty Preview">${wantPretty ? '📄 Raw' : '👁 Pretty'}</button>` : ''}
+                ${!cache.parseError ? '<button class="btn btn-sm" onclick="CodeBeautifier.runMinify()" title="Minify JSON to single line">⊟ Minify</button>' : ''}
                 <button class="btn btn-sm" onclick="App.copyActiveFileContent(this)" title="Copy JSON">📋 Copy</button>
                 <button class="btn btn-sm btn-primary" onclick="CodeBeautifier.run()" title="Format JSON (Ctrl+Alt+B)">⚡ Beautify</button>
               </div>
             </div>
             ${errorHtml}
-            <div class="structured-code-body">
-              <pre class="structured-code-pre">${highlightedLines}</pre>
+            ${infoBannerHtml}
+            <div class="structured-code-body is-virtual">
+              <pre class="structured-code-pre"><div class="vcode-spacer" id="vcode-spacer"><div class="vcode-viewport" id="vcode-viewport"></div></div></pre>
             </div>
           </div>
         `;
+      },
+
+      mountVirtualCode() {
+        const rows = this._pendingVirtualRows || [];
+        VirtualCodeView.mount({ mode: 'json', rows });
+      },
+
+      highlightJsonChunk(line, startInStr = false) {
+        if (!line) return '';
+        if (!startInStr) {
+          return this.highlightJsonLine(line);
+        }
+        // Chunk begins inside a continued JSON string literal
+        let esc = false;
+        let closeIdx = -1;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line.charCodeAt(i);
+          if (esc) {
+            esc = false;
+          } else if (ch === 92) {
+            esc = true;
+          } else if (ch === 34) {
+            closeIdx = i;
+            break;
+          }
+        }
+        if (closeIdx === -1) {
+          return `<span class="json-str">${escapeHtml(line)}</span>`;
+        }
+        const strTail = line.substring(0, closeIdx + 1);
+        const rest = line.substring(closeIdx + 1);
+        const isKeyTail = /^\s*:/.test(rest);
+        const cls = isKeyTail ? 'json-key' : 'json-str';
+        return `<span class="${cls}">${escapeHtml(strTail)}</span>${this.highlightJsonLine(rest)}`;
       },
 
       highlightJsonLine(line) {
@@ -13642,7 +14649,13 @@
           lastIndex = tokenRegex.lastIndex;
         }
         if (lastIndex < line.length) {
-          result += escapeHtml(line.substring(lastIndex));
+          const tail = line.substring(lastIndex);
+          const quoteIdx = tail.indexOf('"');
+          if (quoteIdx !== -1) {
+            result += escapeHtml(tail.substring(0, quoteIdx)) + `<span class="json-str">${escapeHtml(tail.substring(quoteIdx))}</span>`;
+          } else {
+            result += escapeHtml(tail);
+          }
         }
         return result;
       },
@@ -13657,21 +14670,35 @@
         return '2';
       },
 
+      getMaxExpandDepth(levelStr) {
+        if (levelStr === 'all') return 0;
+        if (levelStr === 'none') return Infinity;
+        const n = parseInt(levelStr, 10);
+        return isNaN(n) ? 2 : n;
+      },
+
       renderTree(text) {
-        let parsed;
-        try {
-          parsed = JSON.parse(text);
-        } catch (e) {
+        const cache = this.getParsedCache(text);
+        if (cache.parseError) {
           return this.renderCode(text);
         }
 
+        this._parsedData = cache.parsed;
+        this._currentText = text;
+        this._nodeMap.clear();
+        this._nodeSeq = 0;
+
         const defaultLevel = this.getDefaultCollapseLevel();
-        const treeHtml = this.buildNodeHtml(parsed, 'root', '$', 0);
+        const maxDepth = this.getMaxExpandDepth(defaultLevel);
+        const budget = { count: 0, limit: this.MAX_TREE_EXPAND_NODES };
+        const treeHtml = this.buildNodeHtml(cache.parsed, 'root', '$', 0, maxDepth, budget);
+
         return `
           <div class="structured-container">
             <div class="structured-top-bar">
               <div class="structured-info-badge">
                 <span class="badge-tag">JSON Tree</span>
+                <span>${cache.sizeFormatted}</span>
                 <input type="text" class="tree-search-input" id="json-tree-filter" placeholder="Filter keys/values..." oninput="JsonViewer.filterTree(this.value)">
                 <select class="tree-level-select" id="json-collapse-level-select" onchange="JsonViewer.setCollapseLevel(this.value)" title="Collapse to level">
                   <option value="none" ${defaultLevel === 'none' ? 'selected' : ''}>Expand All</option>
@@ -13701,51 +14728,139 @@
         `;
       },
 
-      buildNodeHtml(val, key, path, depth) {
-        const isRoot = path === '$';
-        const isArr = Array.isArray(val);
-        const isObj = val !== null && typeof val === 'object' && !isArr;
-        const nodeId = 'jnode_' + Math.random().toString(36).substr(2, 9);
-        const defaultLevel = this.getDefaultCollapseLevel();
+      bindTreeEvents() {
+        const root = document.getElementById('json-tree-root');
+        if (!root || root._jsonTreeBound) return;
+        root._jsonTreeBound = true;
 
-        let isCollapsed = false;
-        if (defaultLevel === 'all') {
-          isCollapsed = true;
-        } else if (defaultLevel === 'none') {
-          isCollapsed = false;
-        } else {
-          const maxDepth = parseInt(defaultLevel, 10);
-          if (!isNaN(maxDepth)) {
-            isCollapsed = depth >= maxDepth;
-          } else {
-            isCollapsed = depth > 2;
+        root.addEventListener('click', (e) => {
+          const loadBtn = e.target.closest('[data-load-more]');
+          if (loadBtn) {
+            e.stopPropagation();
+            const nid = loadBtn.getAttribute('data-load-more');
+            const loadAll = loadBtn.getAttribute('data-load-all') === '1';
+            this.loadMoreChildren(nid, loadAll);
+            return;
+          }
+
+          const propBtn = e.target.closest('.tree-prop-collapse-btn');
+          if (propBtn) {
+            e.stopPropagation();
+            const nodeEl = propBtn.closest('.tree-node');
+            if (nodeEl && nodeEl.id) this.toggleNodeChildProps(nodeEl.id);
+            return;
+          }
+
+          const header = e.target.closest('.tree-node-header');
+          if (header) {
+            const nodeEl = header.closest('.tree-node');
+            if (nodeEl && nodeEl.id) {
+              this.toggleNode(nodeEl.id, nodeEl.getAttribute('data-path') || '$');
+            }
+            return;
+          }
+
+          const leaf = e.target.closest('.tree-leaf');
+          if (leaf) {
+            this.selectPath(leaf.getAttribute('data-path') || '$');
+          }
+        });
+      },
+
+      buildChildrenSliceHtml(meta, startIdx, endIdx, maxExpandDepth, budget) {
+        const val = meta.val;
+        const path = meta.path;
+        const childDepth = meta.depth + 1;
+        const parts = [];
+
+        if (meta.isObj) {
+          const keys = meta.keys;
+          const limit = Math.min(keys.length, endIdx);
+          for (let i = startIdx; i < limit; i++) {
+            const k = keys[i];
+            parts.push(this.buildNodeHtml(val[k], k, `${path}.${k}`, childDepth, maxExpandDepth, budget));
+          }
+        } else if (meta.isArr) {
+          const limit = Math.min(val.length, endIdx);
+          for (let i = startIdx; i < limit; i++) {
+            parts.push(this.buildNodeHtml(val[i], i, `${path}[${i}]`, childDepth, maxExpandDepth, budget));
           }
         }
 
+        meta.renderedCount = Math.max(meta.renderedCount, Math.min(meta.totalCount, endIdx));
+
+        if (meta.renderedCount < meta.totalCount) {
+          const remaining = meta.totalCount - meta.renderedCount;
+          const nextStep = Math.min(this.TREE_PAGE_SIZE, remaining);
+          parts.push(`
+            <div class="tree-load-more" style="margin-left:${childDepth * 14}px;">
+              <span>Showing ${meta.renderedCount.toLocaleString()} / ${meta.totalCount.toLocaleString()} items</span>
+              <button type="button" data-load-more="${meta.id}" data-load-all="0">+${nextStep} more</button>
+              ${remaining <= 1000 ? `<button type="button" data-load-more="${meta.id}" data-load-all="1">Show all (${remaining})</button>` : ''}
+            </div>
+          `);
+        }
+
+        return parts.join('');
+      },
+
+      buildNodeHtml(val, key, path, depth, maxExpandDepth = 2, budget = null) {
+        const isRoot = path === '$';
+        const isArr = Array.isArray(val);
+        const isObj = val !== null && typeof val === 'object' && !isArr;
+        if (budget) budget.count++;
+
         if (isObj || isArr) {
-          const keys = isObj ? Object.keys(val) : val;
+          const nodeId = 'jnode_' + (++this._nodeSeq);
+          const keys = isObj ? Object.keys(val) : null;
           const count = isObj ? keys.length : val.length;
-          const typeBadge = isObj ? `<span class="tree-badge badge-obj">{ ${count} keys }</span>` : `<span class="tree-badge badge-arr">[ ${count} items ]</span>`;
-          const childrenHtml = isObj
-            ? keys.map(k => this.buildNodeHtml(val[k], k, `${path}.${k}`, depth + 1)).join('')
-            : val.map((item, idx) => this.buildNodeHtml(item, idx, `${path}[${idx}]`, depth + 1)).join('');
+          const overBudget = budget && budget.count >= budget.limit;
+          const isCollapsed = overBudget || (depth >= maxExpandDepth);
+
+          const meta = {
+            id: nodeId,
+            val,
+            key,
+            path,
+            depth,
+            isObj,
+            isArr,
+            keys,
+            totalCount: count,
+            renderedCount: 0,
+            loaded: false
+          };
+          this._nodeMap.set(nodeId, meta);
+
+          const typeBadge = isObj
+            ? `<span class="tree-badge badge-obj">{ ${count} keys }</span>`
+            : `<span class="tree-badge badge-arr">[ ${count} items ]</span>`;
+
+          let childrenHtml = '';
+          if (!isCollapsed && count > 0) {
+            meta.loaded = true;
+            childrenHtml = this.buildChildrenSliceHtml(meta, 0, Math.min(count, this.TREE_PAGE_SIZE), maxExpandDepth, budget);
+          } else if (count === 0) {
+            meta.loaded = true;
+          }
 
           return `
             <div class="tree-node ${isCollapsed ? 'collapsed' : ''}" id="${nodeId}" data-path="${escapeHtml(path)}" data-depth="${depth}" style="margin-left:${depth * 14}px;">
-              <div class="tree-node-header" onclick="JsonViewer.toggleNode('${nodeId}', '${escapeHtml(path)}')">
+              <div class="tree-node-header">
                 <span class="tree-chevron">▾</span>
                 ${!isRoot ? `<span class="tree-key">${escapeHtml(String(key))}</span><span class="tree-colon">:</span>` : ''}
                 ${typeBadge}
-                ${isObj || isArr ? `<button class="tree-prop-collapse-btn" onclick="event.stopPropagation(); JsonViewer.toggleNodeChildProps('${nodeId}')" title="Collapse/Expand sub-properties">⊟</button>` : ''}
+                ${count > 0 ? '<button class="tree-prop-collapse-btn" title="Collapse/Expand sub-properties">⊟</button>' : ''}
               </div>
-              <div class="tree-node-children">
-                ${childrenHtml}
-              </div>
+              <div class="tree-node-children">${childrenHtml}</div>
             </div>
           `;
         } else {
           let typeCls = 'tree-str';
           let formattedVal = JSON.stringify(val);
+          if (formattedVal && formattedVal.length > 320) {
+            formattedVal = formattedVal.slice(0, 320) + '…"' ;
+          }
           let badgeType = 'str';
           if (typeof val === 'number') {
             typeCls = 'tree-num';
@@ -13759,7 +14874,7 @@
           }
 
           return `
-            <div class="tree-node tree-leaf" data-path="${escapeHtml(path)}" data-depth="${depth}" style="margin-left:${depth * 14}px;" onclick="JsonViewer.selectPath('${escapeHtml(path)}')">
+            <div class="tree-node tree-leaf" data-path="${escapeHtml(path)}" data-depth="${depth}" style="margin-left:${depth * 14}px;">
               <span class="tree-bullet">•</span>
               <span class="tree-key">${escapeHtml(String(key))}</span><span class="tree-colon">:</span>
               <span class="tree-val ${typeCls}">${escapeHtml(formattedVal)}</span>
@@ -13767,6 +14882,37 @@
             </div>
           `;
         }
+      },
+
+      hydrateNode(nodeId, maxExpandDepth = null, budget = null) {
+        const meta = this._nodeMap.get(nodeId);
+        if (!meta || meta.loaded) return;
+        const nodeEl = document.getElementById(nodeId);
+        if (!nodeEl) return;
+        const childrenEl = nodeEl.querySelector(':scope > .tree-node-children');
+        if (!childrenEl) return;
+
+        meta.loaded = true;
+        if (meta.totalCount === 0) return;
+        const targetDepth = maxExpandDepth !== null ? maxExpandDepth : (meta.depth + 1);
+        childrenEl.innerHTML = this.buildChildrenSliceHtml(meta, 0, Math.min(meta.totalCount, this.TREE_PAGE_SIZE), targetDepth, budget);
+      },
+
+      loadMoreChildren(nodeId, loadAll = false) {
+        const meta = this._nodeMap.get(nodeId);
+        if (!meta) return;
+        const nodeEl = document.getElementById(nodeId);
+        if (!nodeEl) return;
+        const childrenEl = nodeEl.querySelector(':scope > .tree-node-children');
+        if (!childrenEl) return;
+
+        const oldMore = childrenEl.querySelector(':scope > .tree-load-more');
+        if (oldMore) oldMore.remove();
+
+        const startIdx = meta.renderedCount;
+        const endIdx = loadAll ? meta.totalCount : Math.min(meta.totalCount, startIdx + this.TREE_PAGE_SIZE);
+        const html = this.buildChildrenSliceHtml(meta, startIdx, endIdx, meta.depth + 1, null);
+        childrenEl.insertAdjacentHTML('beforeend', html);
       },
 
       selectPath(path) {
@@ -13787,31 +14933,34 @@
         this.selectPath(path);
         const node = document.getElementById(nodeId);
         if (!node) return;
-        node.classList.toggle('collapsed');
+        const willExpand = node.classList.contains('collapsed');
+        if (willExpand) {
+          this.hydrateNode(nodeId);
+          node.classList.remove('collapsed');
+        } else {
+          node.classList.add('collapsed');
+        }
+      },
+
+      rebuildTreeWithDepth(levelStr) {
+        const root = document.getElementById('json-tree-root');
+        if (!root || this._parsedData === null) return;
+        this._nodeMap.clear();
+        this._nodeSeq = 0;
+        const maxDepth = this.getMaxExpandDepth(levelStr);
+        const budget = { count: 0, limit: this.MAX_TREE_EXPAND_NODES };
+        root.innerHTML = this.buildNodeHtml(this._parsedData, 'root', '$', 0, maxDepth, budget);
+        if (budget.count >= budget.limit && typeof App !== 'undefined') {
+          App.showToast(`Expanded first ${this.MAX_TREE_EXPAND_NODES.toLocaleString()} nodes for smoothness — click any collapsed node to expand further`);
+        }
       },
 
       setCollapseLevel(level) {
-        const root = document.getElementById('json-tree-root');
-        if (!root) return;
-        const nodes = root.querySelectorAll('.tree-node:not(.tree-leaf)');
-        if (level === 'none') {
-          nodes.forEach(n => n.classList.remove('collapsed'));
-          return;
+        const filterInput = document.getElementById('json-tree-filter');
+        if (filterInput && filterInput.value.trim()) {
+          filterInput.value = '';
         }
-        if (level === 'all') {
-          nodes.forEach(n => n.classList.add('collapsed'));
-          return;
-        }
-        const depth = parseInt(level, 10);
-        if (isNaN(depth)) return;
-        nodes.forEach(n => {
-          const d = parseInt(n.getAttribute('data-depth') || '0', 10);
-          if (d >= depth) {
-            n.classList.add('collapsed');
-          } else {
-            n.classList.remove('collapsed');
-          }
-        });
+        this.rebuildTreeWithDepth(level);
       },
 
       toggleCollapseProperties() {
@@ -13825,77 +14974,173 @@
             hasExpandedProps = true;
           }
         });
-        nodes.forEach(n => {
-          const d = parseInt(n.getAttribute('data-depth') || '0', 10);
-          if (d > 0) {
-            if (hasExpandedProps) {
-              n.classList.add('collapsed');
-            } else {
-              n.classList.remove('collapsed');
-            }
-          }
-        });
+        const nextLevel = hasExpandedProps ? '1' : 'none';
+        this.rebuildTreeWithDepth(nextLevel);
         const select = document.getElementById('json-collapse-level-select');
-        if (select) select.value = hasExpandedProps ? '1' : 'none';
+        if (select) select.value = nextLevel;
       },
 
       toggleNodeChildProps(nodeId) {
         const node = document.getElementById(nodeId);
         if (!node) return;
-        const childNodes = node.querySelectorAll('.tree-node:not(.tree-leaf)');
+        this.hydrateNode(nodeId);
+        node.classList.remove('collapsed');
+
+        const childNodes = Array.from(node.querySelectorAll('.tree-node:not(.tree-leaf)'));
         let anyExpanded = false;
-        childNodes.forEach(cn => {
-          if (cn !== node && !cn.classList.contains('collapsed')) anyExpanded = true;
-        });
-        childNodes.forEach(cn => {
-          if (cn !== node) {
-            if (anyExpanded) {
-              cn.classList.add('collapsed');
-            } else {
+        for (const cn of childNodes) {
+          if (cn !== node && !cn.classList.contains('collapsed')) {
+            anyExpanded = true;
+            break;
+          }
+        }
+        const budget = { count: 0, limit: 800 };
+        for (const cn of childNodes) {
+          if (cn === node) continue;
+          if (anyExpanded) {
+            cn.classList.add('collapsed');
+          } else {
+            if (budget.count < budget.limit) {
+              this.hydrateNode(cn.id, null, budget);
               cn.classList.remove('collapsed');
             }
           }
-        });
+        }
       },
 
       expandAll() {
-        const nodes = document.querySelectorAll('#json-tree-root .tree-node');
-        nodes.forEach(n => n.classList.remove('collapsed'));
+        this.rebuildTreeWithDepth('none');
         const select = document.getElementById('json-collapse-level-select');
         if (select) select.value = 'none';
       },
 
       collapseAll() {
-        const nodes = document.querySelectorAll('#json-tree-root .tree-node');
-        nodes.forEach(n => n.classList.add('collapsed'));
+        this.rebuildTreeWithDepth('all');
         const select = document.getElementById('json-collapse-level-select');
         if (select) select.value = 'all';
       },
 
       filterTree(query) {
+        clearTimeout(this._filterTimer);
+        this._filterTimer = setTimeout(() => this._runFilterTree(query), 150);
+      },
+
+      _runFilterTree(query) {
+        const root = document.getElementById('json-tree-root');
+        if (!root || this._parsedData === null) return;
         const q = (query || '').toLowerCase().trim();
-        const leafNodes = document.querySelectorAll('#json-tree-root .tree-leaf');
+
         if (!q) {
-          leafNodes.forEach(n => n.style.display = '');
+          const sel = document.getElementById('json-collapse-level-select');
+          this.rebuildTreeWithDepth(sel ? sel.value : this.getDefaultCollapseLevel());
           return;
         }
-        leafNodes.forEach(node => {
-          const text = node.innerText.toLowerCase();
-          node.style.display = text.includes(q) ? '' : 'none';
-          if (text.includes(q)) {
-            let p = node.parentElement;
-            while (p && p.id !== 'json-tree-root') {
-              if (p.classList && p.classList.contains('tree-node')) {
-                p.classList.remove('collapsed');
+
+        const matches = [];
+        let totalFound = 0;
+        const limit = this.MAX_TREE_FILTER_MATCHES;
+
+        const walk = (val, key, path) => {
+          const keyStr = key === null ? '' : String(key);
+          const keyHit = keyStr && keyStr.toLowerCase().includes(q);
+          const isArr = Array.isArray(val);
+          const isObj = val !== null && typeof val === 'object' && !isArr;
+
+          if (!isObj && !isArr) {
+            const valStr = JSON.stringify(val);
+            if (keyHit || (valStr && valStr.toLowerCase().includes(q))) {
+              totalFound++;
+              if (matches.length < limit) {
+                matches.push({ key: keyStr, val, path, isContainer: false });
               }
-              p = p.parentElement;
+            }
+            return;
+          }
+
+          if (keyHit) {
+            totalFound++;
+            if (matches.length < limit) {
+              matches.push({ key: keyStr, val, path, isContainer: true, isArr, count: isArr ? val.length : Object.keys(val).length });
             }
           }
-        });
+
+          if (isArr) {
+            for (let i = 0; i < val.length; i++) {
+              walk(val[i], i, `${path}[${i}]`);
+            }
+          } else {
+            const ks = Object.keys(val);
+            for (let i = 0; i < ks.length; i++) {
+              const k = ks[i];
+              walk(val[k], k, `${path}.${k}`);
+            }
+          }
+        };
+
+        walk(this._parsedData, null, '$');
+
+        const hl = (s) => {
+          const raw = String(s);
+          const lower = raw.toLowerCase();
+          const idx = lower.indexOf(q);
+          if (idx === -1) return escapeHtml(raw);
+          return escapeHtml(raw.slice(0, idx))
+            + `<mark class="md-search-highlight">${escapeHtml(raw.slice(idx, idx + q.length))}</mark>`
+            + escapeHtml(raw.slice(idx + q.length));
+        };
+
+        const statusHtml = `
+          <div class="tree-filter-status">
+            <span>🔍 Found <strong>${totalFound.toLocaleString()}</strong> match${totalFound === 1 ? '' : 'es'} for "<strong>${escapeHtml(q)}</strong>"${totalFound > limit ? ` (showing first ${limit})` : ''}</span>
+            <button class="btn btn-xs" onclick="const inp=document.getElementById('json-tree-filter'); if(inp){inp.value='';} JsonViewer._runFilterTree('');" style="padding:1px 6px; font-size:10px;">Clear</button>
+          </div>
+        `;
+
+        if (matches.length === 0) {
+          root.innerHTML = statusHtml + '<div style="color:var(--text-muted); padding:12px; font-size:12px;">No matching keys or values found.</div>';
+          return;
+        }
+
+        const rowsHtml = matches.map(m => {
+          if (m.isContainer) {
+            const badge = m.isArr
+              ? `<span class="tree-badge badge-arr">[ ${m.count} items ]</span>`
+              : `<span class="tree-badge badge-obj">{ ${m.count} keys }</span>`;
+            return `
+              <div class="tree-node tree-leaf" data-path="${escapeHtml(m.path)}" style="margin-left:4px;">
+                <span class="tree-bullet">▸</span>
+                <span class="tree-key">${hl(m.key)}</span><span class="tree-colon">:</span>
+                ${badge}
+                <span style="color:var(--text-muted); font-size:11px; margin-left:6px; opacity:0.75;">${escapeHtml(m.path)}</span>
+              </div>
+            `;
+          }
+          let typeCls = 'tree-str';
+          let badgeType = 'str';
+          if (typeof m.val === 'number') { typeCls = 'tree-num'; badgeType = 'num'; }
+          else if (typeof m.val === 'boolean') { typeCls = 'tree-bool'; badgeType = 'bool'; }
+          else if (m.val === null) { typeCls = 'tree-null'; badgeType = 'null'; }
+          let formattedVal = JSON.stringify(m.val);
+          if (formattedVal && formattedVal.length > 240) formattedVal = formattedVal.slice(0, 240) + '…"';
+
+          return `
+            <div class="tree-node tree-leaf" data-path="${escapeHtml(m.path)}" style="margin-left:4px;">
+              <span class="tree-bullet">•</span>
+              <span class="tree-key">${hl(m.key)}</span><span class="tree-colon">:</span>
+              <span class="tree-val ${typeCls}">${hl(formattedVal)}</span>
+              <span class="tree-badge badge-${badgeType}">${badgeType}</span>
+              <span style="color:var(--text-muted); font-size:11px; margin-left:6px; opacity:0.7;">${escapeHtml(m.path)}</span>
+            </div>
+          `;
+        }).join('');
+
+        root.innerHTML = statusHtml + rowsHtml;
       }
     };
 
     const TomlViewer = {
+      _pendingVirtualRows: [],
+
       parse(text) {
         const lines = text.split('\n');
         const sections = [];
@@ -13945,24 +15190,20 @@
       },
 
       renderCode(text) {
-        const lines = text.split('\n');
-        const lineCount = lines.length;
+        const built = VirtualCodeView.buildVirtualRows(text, 'toml', null);
         const sizeBytes = new Blob([text]).size;
-        const sizeFormatted = sizeBytes > 1024 ? (sizeBytes / 1024).toFixed(1) + ' KB' : sizeBytes + ' B';
+        const sizeFormatted = sizeBytes > 1048576
+          ? (sizeBytes / 1048576).toFixed(2) + ' MB'
+          : (sizeBytes > 1024 ? (sizeBytes / 1024).toFixed(1) + ' KB' : sizeBytes + ' B');
 
-        const highlightedLines = lines.map((line, idx) => {
-          const lineNum = idx + 1;
-          const highlighted = this.highlightTomlLine(line);
-          const isHeader = /^\s*\[\[?[\w\.\-]+\]\]?/.test(line);
-          return `<div class="code-line ${isHeader ? 'line-toml-header' : ''}" id="toml-line-${lineNum}"><span class="line-num">${lineNum}</span><span class="line-text">${highlighted || ' '}</span></div>`;
-        }).join('');
+        this._pendingVirtualRows = built.rows;
 
         return `
           <div class="structured-container">
             <div class="structured-top-bar">
               <div class="structured-info-badge">
                 <span class="badge-tag">TOML</span>
-                <span>${lineCount} lines</span>
+                <span>${built.lineCount.toLocaleString()} lines</span>
                 <span>•</span>
                 <span>${sizeFormatted}</span>
               </div>
@@ -13971,11 +15212,15 @@
                 <button class="btn btn-sm btn-primary" onclick="CodeBeautifier.run()" title="Format TOML (Ctrl+Alt+B)">⚡ Beautify</button>
               </div>
             </div>
-            <div class="structured-code-body">
-              <pre class="structured-code-pre">${highlightedLines}</pre>
+            <div class="structured-code-body is-virtual">
+              <pre class="structured-code-pre"><div class="vcode-spacer" id="vcode-spacer"><div class="vcode-viewport" id="vcode-viewport"></div></div></pre>
             </div>
           </div>
         `;
+      },
+
+      mountVirtualCode() {
+        VirtualCodeView.mount({ mode: 'toml', rows: this._pendingVirtualRows || [] });
       },
 
       highlightTomlLine(line) {
@@ -14222,14 +15467,48 @@
           if (formatted !== text) {
             App.editorEl.value = formatted;
             file.content = formatted;
+            file._jsonPrettyPreview = false;
             App.markDirty();
-            App.renderMarkdown();
+            App.updateEditor(true);
+            if (App.mode !== 'edit') {
+              App.renderMarkdown();
+            } else {
+              App._previewDirty = true;
+            }
             App.showToast(msg);
           } else {
             App.showToast('Document already cleanly formatted');
           }
         } catch (e) {
           App.showToast(`Format error: ${e.message}`);
+        }
+      },
+
+      runMinify() {
+        const file = App.files[App.activeFileIndex];
+        if (!file) return;
+        const fileType = App.getFileType(file);
+        if (fileType !== 'json') return;
+        const text = App.editorEl.value;
+        try {
+          const minified = this.minifyJson(text);
+          if (minified !== text) {
+            App.editorEl.value = minified;
+            file.content = minified;
+            file._jsonPrettyPreview = false;
+            App.markDirty();
+            App.updateEditor(true);
+            if (App.mode !== 'edit') {
+              App.renderMarkdown();
+            } else {
+              App._previewDirty = true;
+            }
+            App.showToast('⊟ Minified JSON');
+          } else {
+            App.showToast('JSON is already minified');
+          }
+        } catch (e) {
+          App.showToast(`Minify error: ${e.message}`);
         }
       }
     };
@@ -14243,6 +15522,9 @@
       activeFileIndex: 0,
       mode: 'preview', // Default view mode is Preview
       structuredViewMode: 'code', // 'code' (default) or 'tree'
+      _previewDirty: false,
+      _previewRenderTimer: null,
+      _wordCountTimer: null,
 
       getFileType(file) {
         if (!file) return 'markdown';
@@ -14250,11 +15532,18 @@
         if (name.endsWith('.json')) return 'json';
         if (name.endsWith('.toml')) return 'toml';
         if (name.endsWith('.md') || name.endsWith('.markdown')) return 'markdown';
-        const text = (file.content || '').trim();
-        if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('[') && text.endsWith(']'))) {
-          try { JSON.parse(text); return 'json'; } catch (_) {}
+        const raw = file.content || '';
+        if (file._sniffedContentRef === raw && file._sniffedType) {
+          return file._sniffedType;
         }
-        return 'markdown';
+        const text = raw.trim();
+        let detected = 'markdown';
+        if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('[') && text.endsWith(']'))) {
+          try { JSON.parse(text); detected = 'json'; } catch (_) {}
+        }
+        file._sniffedContentRef = raw;
+        file._sniffedType = detected;
+        return detected;
       },
 
       setStructuredViewMode(mode) {
@@ -14263,7 +15552,11 @@
         const btnTree = document.getElementById('struct-mode-tree');
         if (btnCode) btnCode.classList.toggle('active', mode === 'code');
         if (btnTree) btnTree.classList.toggle('active', mode === 'tree');
-        this.renderMarkdown();
+        if (this.mode !== 'edit') {
+          this.renderMarkdown();
+        } else {
+          this._previewDirty = true;
+        }
       },
 
       copyActiveFileContent(btn) {
@@ -14963,15 +16256,11 @@
 
       jumpToLineInEditor(line, targetMode = null) {
         const text = this.editorEl.value;
-        const lines = text.split('\n');
-        const targetLineIdx = Math.max(0, Math.min(lines.length - 1, line - 1));
-        let charPos = 0;
-        for (let i = 0; i < targetLineIdx; i++) {
-          charPos += lines[i].length + 1;
-        }
+        const range = LineIndex.getLineRange(text, Math.max(0, line - 1));
+        let charPos = range.start;
 
         if (targetMode === 'insert_after') {
-          charPos = Math.min(text.length, charPos + lines[targetLineIdx].length);
+          charPos = Math.min(text.length, range.end);
         }
 
         this.editorEl.focus();
@@ -14985,12 +16274,14 @@
           this.editorEl.selectionStart = this.editorEl.selectionEnd = charPos;
         }
 
-        const lineHeight = 20.8;
+        const lineHeight = EditorGutter.measureLineHeight(this.editorEl);
+        const targetLineIdx = Math.max(0, Math.min(range.count - 1, line - 1));
         const targetScroll = Math.max(0, targetLineIdx * lineHeight - (this.editorEl.clientHeight / 2));
         if (typeof VimMode !== 'undefined' && VimMode.editorScroller) {
           VimMode.editorScroller.scrollTo(targetScroll);
         } else {
           this.editorEl.scrollTop = targetScroll;
+          EditorGutter.syncScroll(this.editorEl, this.lineNumbersEl);
         }
       },
 
@@ -15313,7 +16604,6 @@
         this.activeFileIndex = this.files.length - 1;
         this.renderTabs();
         this.loadActiveFileIntoEditor();
-        this.restoreFileCursorState(newFile);
       },
 
       saveFileCursorState(file) {
@@ -15338,10 +16628,9 @@
           editorScrollTop = this.editorEl.scrollTop || 0;
           editorScrollLeft = this.editorEl.scrollLeft || 0;
           pos = selStart;
-          const text = this.editorEl.value || '';
-          const lines = text.substring(0, pos).split('\n');
-          line = lines.length;
-          col = lines[lines.length - 1].length + 1;
+          const loc = LineIndex.posToLineCol(this.editorEl.value || '', pos);
+          line = loc.line;
+          col = loc.col + 1;
         }
 
         const previewScroller = this.previewPaneEl ? (this.previewPaneEl.querySelector('.preview-content-scroll') || this.previewPaneEl) : null;
@@ -15377,10 +16666,12 @@
         };
       },
 
-      restoreFileCursorState(file) {
+      restoreFileCursorState(file, opts = {}) {
         if (!file) return;
         const targetMode = file.mode || 'preview';
-        this.setMode(targetMode);
+        if (!opts.skipModeSet) {
+          this.setMode(targetMode);
+        }
 
         const cur = file.cursor;
         if (!cur) return;
@@ -15392,6 +16683,7 @@
             this.editorEl.selectionEnd = cur.selectionEnd || 0;
             this.editorEl.scrollTop = cur.editorScrollTop || 0;
             this.editorEl.scrollLeft = cur.editorScrollLeft || 0;
+            EditorGutter.syncScroll(this.editorEl, this.lineNumbersEl, true);
           } catch (_) {}
         }
 
@@ -15401,6 +16693,9 @@
           if (previewScroller && cur.previewScrollTop !== undefined) {
             previewScroller.scrollTop = cur.previewScrollTop;
             previewScroller.scrollLeft = cur.previewScrollLeft || 0;
+            if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive()) {
+              VirtualCodeView.renderWindow(true);
+            }
           }
         });
 
@@ -15453,7 +16748,6 @@
 
         const targetFile = this.files[index];
         if (targetFile) {
-          this.restoreFileCursorState(targetFile);
           if (targetFile.externalChange) {
             this.showSyncModal(targetFile);
           } else {
@@ -15745,6 +17039,7 @@
         const file = this.files[this.activeFileIndex];
         if (!file) return;
 
+        clearTimeout(this._previewRenderTimer);
         this.editorEl.value = file.content;
         this.statusSaveEl.innerText = file.isDirty ? '● Unsaved' : '✓ Saved';
         const title = `${file.isDirty ? '● ' : ''}${file.name} - MDViewer`;
@@ -15761,14 +17056,27 @@
         if (btnCode) btnCode.classList.toggle('active', this.structuredViewMode === 'code');
         if (btnTree) btnTree.classList.toggle('active', this.structuredViewMode === 'tree');
 
-        this.updateEditor();
-        this.renderMarkdown();
+        // Apply per-file soft-wrap preference cleanly
+        this.applyEditorWrapState(Boolean(file._editorSoftWrap));
+
+        // Apply mode UI once WITHOUT triggering redundant extra renderMarkdown() calls
+        const targetMode = file.mode || 'preview';
+        this.setMode(targetMode, { skipRender: true });
+
+        this.updateEditor(true);
+
+        if (targetMode !== 'edit') {
+          this.renderMarkdown();
+        } else {
+          this._previewDirty = true;
+          if (typeof VirtualCodeView !== 'undefined') VirtualCodeView.destroy();
+        }
 
         if (typeof DocTranslator !== 'undefined') {
           DocTranslator.restoreFileState(file);
         }
 
-        this.restoreFileCursorState(file);
+        this.restoreFileCursorState(file, { skipModeSet: true });
       },
 
       onFileSaved(path, name, mtime = null) {
@@ -15801,7 +17109,11 @@
         document.title = title;
         this.sendIpc('set_title', { title });
         this.renderTabs();
-        this.renderMarkdown();
+        if (this.mode !== 'edit') {
+          this.renderMarkdown();
+        } else {
+          this._previewDirty = true;
+        }
         this.showToast(`Saved ${name}`);
       },
 
@@ -15828,16 +17140,44 @@
         }
       },
 
+      schedulePreviewRender() {
+        clearTimeout(this._previewRenderTimer);
+        if (this.mode === 'edit') {
+          this._previewDirty = true;
+          return;
+        }
+        const len = this.editorEl ? this.editorEl.value.length : 0;
+        const delay = len > 250000 ? 450 : (len > 50000 ? 280 : 150);
+        this._previewRenderTimer = setTimeout(() => {
+          this._previewRenderTimer = null;
+          this.renderMarkdown();
+        }, delay);
+      },
+
       renderMarkdown() {
+        this._previewDirty = false;
         const text = this.editorEl.value;
         const currentFile = this.files[this.activeFileIndex];
         const fileType = this.getFileType(currentFile);
 
+        if (typeof VirtualCodeView !== 'undefined') {
+          VirtualCodeView.destroy();
+        }
+
         if (fileType === 'json') {
           if (this.structuredViewMode === 'tree') {
             this.previewEl.innerHTML = JsonViewer.renderTree(text);
+            if (document.getElementById('vcode-spacer')) {
+              JsonViewer.mountVirtualCode();
+            } else {
+              JsonViewer.bindTreeEvents();
+            }
           } else {
             this.previewEl.innerHTML = JsonViewer.renderCode(text);
+            JsonViewer.mountVirtualCode();
+          }
+          if (typeof SearchEngine !== 'undefined' && SearchEngine.query) {
+            SearchEngine.refreshHighlights();
           }
           if (TableOfContents.isOpen) {
             TableOfContents.build();
@@ -15850,6 +17190,10 @@
             this.previewEl.innerHTML = TomlViewer.renderTree(text);
           } else {
             this.previewEl.innerHTML = TomlViewer.renderCode(text);
+            TomlViewer.mountVirtualCode();
+          }
+          if (typeof SearchEngine !== 'undefined' && SearchEngine.query) {
+            SearchEngine.refreshHighlights();
           }
           if (TableOfContents.isOpen) {
             TableOfContents.build();
@@ -16587,7 +17931,17 @@
           fontSampleCodeEl.style.fontSize = `${editorFontSize}px`;
         }
 
-        // Reset VimMode char metrics so cursor aligns accurately with the newly selected font
+        // Reset VimMode & virtual gutter/code metrics so cursor & rows align accurately with the new font
+        if (typeof EditorGutter !== 'undefined') {
+          EditorGutter.invalidateMetrics();
+          if (this.editorEl && this.lineNumbersEl) {
+            const info = LineIndex.ensure(this.editorEl.value || '');
+            EditorGutter.update(this.editorEl, this.lineNumbersEl, info.count, true);
+          }
+        }
+        if (typeof VirtualCodeView !== 'undefined' && VirtualCodeView.isActive() && VirtualCodeView._resizeHandler) {
+          VirtualCodeView._resizeHandler();
+        }
         if (typeof VimMode !== 'undefined') {
           VimMode._charMetrics = null;
           if (VimMode.cursorEl && (this.mode === 'edit' || this.mode === 'split')) {
@@ -17295,7 +18649,7 @@
         });
       },
 
-      setMode(mode) {
+      setMode(mode, opts = {}) {
         this.mode = mode;
         const currentFile = this.files[this.activeFileIndex];
         if (currentFile) {
@@ -17303,9 +18657,13 @@
         }
         document.body.classList.remove('mode-preview', 'mode-split', 'mode-edit');
         document.body.classList.add(`mode-${mode}`);
-        document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
-        const btn = document.getElementById(`mode-${mode}`);
-        if (btn) btn.classList.add('active');
+        ['mode-preview', 'mode-split', 'mode-edit'].forEach(id => {
+          const b = document.getElementById(id);
+          if (b) b.classList.toggle('active', id === `mode-${mode}`);
+        });
+
+        const info = LineIndex.ensure(this.editorEl ? this.editorEl.value : '');
+        this.updateEditorPerfBanner(info.maxLineLen, info.count);
 
         if (mode === 'preview') {
           VimMode.deactivate();
@@ -17315,7 +18673,9 @@
           }
           window.focus();
           this.statusModeEl.innerText = 'MODE: PREVIEW (NVIM: j/k/w/b/0/$/v)';
-          this.renderMarkdown();
+          if (!opts.skipRender) {
+            this.renderMarkdown();
+          }
           if (typeof PreviewCursor !== 'undefined' && PreviewCursor.isEnabled()) {
             PreviewCursor.init(this);
             PreviewCursor.render();
@@ -17329,7 +18689,10 @@
             VimMode.deactivate();
             this.statusModeEl.innerText = 'MODE: SPLIT';
           }
-          this.renderMarkdown();
+          EditorGutter.update(this.editorEl, this.lineNumbersEl, info.count, true);
+          if (!opts.skipRender) {
+            this.renderMarkdown();
+          }
         } else {
           if (typeof PreviewCursor !== 'undefined') PreviewCursor.clear();
           if (VimMode.enabled) {
@@ -17339,6 +18702,7 @@
             VimMode.deactivate();
             this.statusModeEl.innerText = 'MODE: EDIT';
           }
+          EditorGutter.update(this.editorEl, this.lineNumbersEl, info.count, true);
         }
       },
 
@@ -18063,22 +19427,21 @@
       },
 
       setupEditorEvents() {
-        let timer = null;
         this.editorEl.addEventListener('input', () => {
           const file = this.files[this.activeFileIndex];
           if (file) {
             file.content = this.editorEl.value;
           }
           this.markDirty();
-          this.updateEditor();
-          clearTimeout(timer);
-          timer = setTimeout(() => this.renderMarkdown(), 150);
+          this.updateEditor(false);
+          this.schedulePreviewRender();
         });
         this.editorEl.addEventListener('click', () => this.updateCursor());
         this.editorEl.addEventListener('keyup', () => this.updateCursor());
 
+        let scrollRaf = null;
         this.editorEl.addEventListener('scroll', () => {
-          this.lineNumbersEl.scrollTop = this.editorEl.scrollTop;
+          EditorGutter.syncScroll(this.editorEl, this.lineNumbersEl);
           if (this.mode === 'split') {
             const scroller = SmoothScroller.get(this.editorEl);
             if (!scroller || !scroller.state.animating) {
@@ -18087,8 +19450,13 @@
               this.previewPaneEl.scrollTop = ratio * (this.previewPaneEl.scrollHeight - this.previewPaneEl.clientHeight);
             }
           }
-          VimMode.updateCursorPosition();
-        });
+          if (!scrollRaf) {
+            scrollRaf = requestAnimationFrame(() => {
+              scrollRaf = null;
+              VimMode.updateCursorPosition();
+            });
+          }
+        }, { passive: true });
 
         this.editorEl.addEventListener('keydown', (e) => {
           if (e.key === 'Tab' && e.shiftKey) {
@@ -18108,7 +19476,8 @@
             this.editorEl.value = this.editorEl.value.substring(0, start) + tabStr + this.editorEl.value.substring(end);
             this.editorEl.selectionStart = this.editorEl.selectionEnd = start + tabStr.length;
             this.markDirty();
-            this.updateEditor();
+            this.updateEditor(false);
+            this.schedulePreviewRender();
           }
         });
       },
@@ -18299,22 +19668,79 @@
         });
       },
 
-      updateEditor() {
-        const lines = this.editorEl.value.split('\n');
-        const count = lines.length;
-        this.lineNumbersEl.innerHTML = Array.from({ length: count }, (_, i) => i + 1).join('<br>');
-        const words = (this.editorEl.value.match(/\b\S+\b/g) || []).length;
-        this.statusWordsEl.innerText = `${words} words`;
-        this.statusLinesEl.innerText = `${count} lines`;
+      applyEditorWrapState(enabled) {
+        if (!this.editorEl) return;
+        this.editorEl.classList.toggle('soft-wrap', enabled);
+        const btnWrap = document.getElementById('btn-editor-wrap');
+        if (btnWrap) {
+          btnWrap.innerText = enabled ? '↩ Wrap: ON' : '↩ Wrap: OFF';
+          btnWrap.classList.toggle('active', enabled);
+        }
+        if (this.lineNumbersEl) {
+          this.lineNumbersEl.style.opacity = enabled ? '0.35' : '';
+        }
+      },
+
+      toggleEditorWrap() {
+        const file = this.files[this.activeFileIndex];
+        const next = !this.editorEl.classList.contains('soft-wrap');
+        if (file) file._editorSoftWrap = next;
+        this.applyEditorWrapState(next);
+        this.showToast(next ? 'Editor Soft Wrap: ON' : 'Editor Soft Wrap: OFF');
+      },
+
+      dismissEditorPerfBanner() {
+        const file = this.files[this.activeFileIndex];
+        if (file) file._perfBannerDismissed = true;
+        const banner = document.getElementById('editor-perf-banner');
+        if (banner) banner.style.display = 'none';
+      },
+
+      updateEditorPerfBanner(maxLineLen, lineCount) {
+        const banner = document.getElementById('editor-perf-banner');
+        const msgEl = document.getElementById('editor-perf-msg');
+        if (!banner || !msgEl) return;
+        const file = this.files[this.activeFileIndex];
+        const showInEditor = (this.mode === 'edit' || this.mode === 'split');
+        if (!showInEditor || !file || file._perfBannerDismissed || maxLineLen <= 4000) {
+          banner.style.display = 'none';
+          return;
+        }
+        const kb = (maxLineLen / 1024).toFixed(1);
+        msgEl.textContent = `⚡ Long inline line detected (${kb} KB on 1 line, ${lineCount.toLocaleString()} total lines) — Beautify or enable Wrap for smooth editing.`;
+        banner.style.display = 'flex';
+      },
+
+      updateEditor(immediate = false) {
+        const text = this.editorEl.value || '';
+        const info = LineIndex.ensure(text);
+        const count = info.count;
+
+        EditorGutter.update(this.editorEl, this.lineNumbersEl, count);
+        this.statusLinesEl.innerText = `${count.toLocaleString()} ${count === 1 ? 'line' : 'lines'}`;
+        this.updateEditorPerfBanner(info.maxLineLen, count);
+
+        clearTimeout(this._wordCountTimer);
+        const computeWords = () => {
+          const curText = this.editorEl ? (this.editorEl.value || '') : '';
+          const words = LineIndex.countWordsFast(curText);
+          if (this.statusWordsEl) {
+            this.statusWordsEl.innerText = `${words.toLocaleString()} words`;
+          }
+        };
+
+        if (immediate && text.length < 200000) {
+          computeWords();
+        } else {
+          this._wordCountTimer = setTimeout(computeWords, immediate ? 40 : 240);
+        }
       },
 
       updateCursor() {
-        const text = this.editorEl.value;
-        const pos = this.editorEl.selectionStart;
-        const lines = text.substring(0, pos).split('\n');
-        const line = lines.length;
-        const col = lines[lines.length - 1].length + 1;
-        this.statusCursorEl.innerText = `Ln ${line}, Col ${col}`;
+        const text = this.editorEl.value || '';
+        const pos = this.editorEl.selectionStart || 0;
+        const loc = LineIndex.posToLineCol(text, pos);
+        this.statusCursorEl.innerText = `Ln ${loc.line}, Col ${loc.col + 1}`;
       },
 
       insertTemplate(type) {
