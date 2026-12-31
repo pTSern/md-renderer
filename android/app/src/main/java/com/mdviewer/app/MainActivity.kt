@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Base64
 import android.util.Log
 import android.webkit.*
 import androidx.activity.OnBackPressedCallback
@@ -18,8 +19,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import java.io.InputStreamReader
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : AppCompatActivity() {
 
@@ -253,6 +258,106 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript("if (window.receiveFromAndroid) { window.receiveFromAndroid($escaped); }", null)
     }
 
+    private fun detectImageMime(bytes: ByteArray, hint: String): String {
+        if (bytes.size >= 6) {
+            val h = String(bytes, 0, 6, Charsets.US_ASCII)
+            if (h == "GIF87a" || h == "GIF89a") return "image/gif"
+        }
+        if (bytes.size >= 8 &&
+            bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() && bytes[3] == 0x47.toByte() &&
+            bytes[4] == 0x0D.toByte() && bytes[5] == 0x0A.toByte() &&
+            bytes[6] == 0x1A.toByte() && bytes[7] == 0x0A.toByte()
+        ) {
+            return "image/png"
+        }
+        if (bytes.size >= 3 &&
+            bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte() && bytes[2] == 0xFF.toByte()
+        ) {
+            return "image/jpeg"
+        }
+        if (bytes.size >= 12 &&
+            String(bytes, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+            String(bytes, 8, 4, Charsets.US_ASCII) == "WEBP"
+        ) {
+            return "image/webp"
+        }
+        val cleanHint = hint.substringBefore('?').substringBefore('#').lowercase()
+        return when {
+            cleanHint.endsWith(".gif") -> "image/gif"
+            cleanHint.endsWith(".png") -> "image/png"
+            cleanHint.endsWith(".jpg") || cleanHint.endsWith(".jpeg") -> "image/jpeg"
+            cleanHint.endsWith(".webp") -> "image/webp"
+            cleanHint.endsWith(".svg") -> "image/svg+xml"
+            cleanHint.endsWith(".bmp") -> "image/bmp"
+            cleanHint.endsWith(".ico") -> "image/x-icon"
+            else -> "application/octet-stream"
+        }
+    }
+
+    private fun readStreamLimited(stream: InputStream, maxBytes: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(16384)
+        var total = 0
+        while (true) {
+            val read = stream.read(buf)
+            if (read <= 0) break
+            total += read
+            if (total > maxBytes) {
+                throw IllegalStateException("Image exceeds ${maxBytes / (1024 * 1024)} MB limit")
+            }
+            out.write(buf, 0, read)
+        }
+        return out.toByteArray()
+    }
+
+    private fun fetchRemoteImageBytes(rawUrl: String, maxBytes: Int = 25 * 1024 * 1024): Pair<ByteArray, String> {
+        var currentUrl = rawUrl.trim()
+        val lower = currentUrl.lowercase()
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) {
+            throw IllegalArgumentException("Only http:// and https:// URLs are supported")
+        }
+
+        var redirects = 0
+        while (redirects <= 5) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 15000
+                readTimeout = 25000
+                requestMethod = "GET"
+                setRequestProperty("Accept", "image/gif, image/*;q=0.8")
+                setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) MDViewer/1.0")
+            }
+            try {
+                val code = conn.responseCode
+                if (code in listOf(301, 302, 303, 307, 308)) {
+                    val location = conn.getHeaderField("Location")
+                        ?: throw IllegalStateException("Redirect missing Location header")
+                    val nextUrl = URL(URL(currentUrl), location).toString()
+                    val nextLower = nextUrl.lowercase()
+                    if (!nextLower.startsWith("http://") && !nextLower.startsWith("https://")) {
+                        throw IllegalArgumentException("Blocked redirect to unsupported URL scheme")
+                    }
+                    currentUrl = nextUrl
+                    redirects++
+                    continue
+                }
+                if (code !in 200..299) {
+                    throw IllegalStateException("HTTP $code ${conn.responseMessage ?: ""}".trim())
+                }
+                val bytes = conn.inputStream.use { readStreamLimited(it, maxBytes) }
+                if (bytes.isEmpty()) {
+                    throw IllegalStateException("Remote image returned empty response")
+                }
+                val mime = detectImageMime(bytes, currentUrl)
+                return Pair(bytes, mime)
+            } finally {
+                conn.disconnect()
+            }
+        }
+        throw IllegalStateException("Too many HTTP redirects")
+    }
+
     inner class AndroidBridge {
 
         @JavascriptInterface
@@ -411,6 +516,101 @@ class MainActivity : AppCompatActivity() {
                     "close_window" -> {
                         runOnUiThread {
                             finish()
+                        }
+                    }
+
+                    "read_image" -> {
+                        val path = data.optString("path", "")
+                        val reqId = data.optString("req_id", "")
+                        if (path.isNotEmpty()) {
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                val maxBytes = 25 * 1024 * 1024
+                                val response = JSONObject().apply {
+                                    put("type", "image_data")
+                                    put("path", path)
+                                }
+                                val meta = JSONObject().apply {
+                                    if (reqId.isNotEmpty()) put("req_id", reqId)
+                                }
+                                try {
+                                    val bytes: ByteArray? = when {
+                                        path.startsWith("content://") -> {
+                                            contentResolver.openInputStream(Uri.parse(path))?.use {
+                                                readStreamLimited(it, maxBytes)
+                                            }
+                                        }
+                                        else -> {
+                                            val cleaned = Uri.decode(
+                                                path
+                                                    .removePrefix("file:///")
+                                                    .removePrefix("file://")
+                                                    .substringBefore('?')
+                                                    .substringBefore('#')
+                                            )
+                                            val f = File(if (path.startsWith("file:///") && !cleaned.startsWith("/")) "/$cleaned" else cleaned)
+                                            if (f.exists() && f.isFile) {
+                                                f.inputStream().use { readStreamLimited(it, maxBytes) }
+                                            } else {
+                                                try {
+                                                    assets.open(cleaned.trimStart('/')).use { readStreamLimited(it, maxBytes) }
+                                                } catch (_: Exception) {
+                                                    null
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if (bytes != null && bytes.isNotEmpty()) {
+                                        val mime = detectImageMime(bytes, path)
+                                        val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                                        response.put("content", "data:$mime;base64,$b64")
+                                        meta.put("mime", mime)
+                                        meta.put("bytes", bytes.size)
+                                    } else {
+                                        val errMsg = "Image file not found: $path"
+                                        response.put("message", errMsg)
+                                        meta.put("error", errMsg)
+                                    }
+                                } catch (e: Exception) {
+                                    val errMsg = e.message ?: "Failed to read image"
+                                    response.put("message", errMsg)
+                                    meta.put("error", errMsg)
+                                }
+                                response.put("json", meta.toString())
+                                withContext(Dispatchers.Main) {
+                                    sendToWeb(response.toString())
+                                }
+                            }
+                        }
+                    }
+
+                    "fetch_image" -> {
+                        val url = data.optString("url", "")
+                        val reqId = data.optString("req_id", "")
+                        if (url.isNotEmpty()) {
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                val response = JSONObject().apply {
+                                    put("type", "image_data")
+                                    put("path", url)
+                                }
+                                val meta = JSONObject().apply {
+                                    if (reqId.isNotEmpty()) put("req_id", reqId)
+                                }
+                                try {
+                                    val (bytes, mime) = fetchRemoteImageBytes(url)
+                                    val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                                    response.put("content", "data:$mime;base64,$b64")
+                                    meta.put("mime", mime)
+                                    meta.put("bytes", bytes.size)
+                                } catch (e: Exception) {
+                                    val errMsg = e.message ?: "Failed to fetch remote image"
+                                    response.put("message", errMsg)
+                                    meta.put("error", errMsg)
+                                }
+                                response.put("json", meta.toString())
+                                withContext(Dispatchers.Main) {
+                                    sendToWeb(response.toString())
+                                }
+                            }
                         }
                     }
 

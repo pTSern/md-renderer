@@ -379,6 +379,111 @@ fn to_base64(bytes: &[u8]) -> String {
     out
 }
 
+const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
+
+fn detect_image_mime(bytes: &[u8], hint: &str) -> &'static str {
+    if bytes.len() >= 6 && (&bytes[..6] == b"GIF87a" || &bytes[..6] == b"GIF89a") {
+        return "image/gif";
+    }
+    if bytes.len() >= 8 && &bytes[..8] == b"\x89PNG\r\n\x1a\n" {
+        return "image/png";
+    }
+    if bytes.len() >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF {
+        return "image/jpeg";
+    }
+    if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        return "image/webp";
+    }
+    if bytes.len() >= 2 && &bytes[..2] == b"BM" {
+        return "image/bmp";
+    }
+
+    let clean_hint = hint.split(['?', '#']).next().unwrap_or(hint);
+    match Path::new(clean_hint)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_lowercase())
+        .as_deref()
+    {
+        Some("gif") => "image/gif",
+        Some("png") => "image/png",
+        Some("jpg") | Some("jpeg") => "image/jpeg",
+        Some("webp") => "image/webp",
+        Some("svg") => "image/svg+xml",
+        Some("bmp") => "image/bmp",
+        Some("ico") => "image/x-icon",
+        _ => "application/octet-stream",
+    }
+}
+
+fn fetch_remote_image(url: &str) -> Result<(Vec<u8>, &'static str), String> {
+    let trimmed = url.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    if !lower.starts_with("http://") && !lower.starts_with("https://") {
+        return Err("Only http:// and https:// URLs are supported for remote image fetch".to_string());
+    }
+
+    #[cfg(target_os = "windows")]
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+    let mut cmd = std::process::Command::new("curl.exe");
+    #[cfg(target_os = "windows")]
+    cmd.creation_flags(CREATE_NO_WINDOW);
+
+    cmd.arg("-s")
+        .arg("-S")
+        .arg("-L")
+        .arg("--fail")
+        .arg("-m").arg("25")
+        .arg("--max-filesize").arg(MAX_IMAGE_BYTES.to_string())
+        .arg("-H").arg("Accept: image/gif, image/*;q=0.8")
+        .arg("-A").arg("Mozilla/5.0 (Windows NT 10.0; Win64; x64) MDViewer/1.0")
+        .arg("--")
+        .arg(trimmed)
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped());
+
+    let mut child = cmd.spawn().map_err(|e| format!("Failed to spawn curl: {}", e))?;
+
+    let mut bytes = Vec::new();
+    if let Some(stdout) = child.stdout.take() {
+        use std::io::Read;
+        let mut limited = stdout.take((MAX_IMAGE_BYTES + 1) as u64);
+        limited
+            .read_to_end(&mut bytes)
+            .map_err(|e| format!("Failed reading remote image stream: {}", e))?;
+    }
+
+    if bytes.len() > MAX_IMAGE_BYTES {
+        let _ = child.kill();
+        let _ = child.wait();
+        return Err(format!("Remote image exceeds {} MB limit", MAX_IMAGE_BYTES / (1024 * 1024)));
+    }
+
+    let mut stderr_buf = Vec::new();
+    if let Some(mut stderr) = child.stderr.take() {
+        use std::io::Read;
+        let _ = stderr.read_to_end(&mut stderr_buf);
+    }
+
+    let status = child.wait().map_err(|e| format!("Failed waiting on curl: {}", e))?;
+    if !status.success() {
+        let err_text = String::from_utf8_lossy(&stderr_buf).trim().to_string();
+        return Err(if !err_text.is_empty() {
+            err_text
+        } else {
+            format!("HTTP fetch failed with status {}", status)
+        });
+    }
+
+    if bytes.is_empty() {
+        return Err("Remote image returned empty response".to_string());
+    }
+
+    let mime = detect_image_mime(&bytes, trimmed);
+    Ok((bytes, mime))
+}
+
 fn send_to_webview(webview: &WebView, response: &IpcResponse) {
     if let Ok(json_str) = serde_json::to_string(response) {
         let script = format!("window.receiveFromRust({});", json_str);
@@ -1664,36 +1769,116 @@ fn main() {
 
                         "read_image" => {
                             if let Some(path_str) = request.path {
-                                let p = normalize_file_path(&path_str);
-                                if p.exists() && p.is_file() {
-                                    if let Ok(bytes) = fs::read(&p) {
-                                        let mime = match p.extension().and_then(|e| e.to_str()).map(|e| e.to_lowercase()).as_deref() {
-                                            Some("png") => "image/png",
-                                            Some("jpg") | Some("jpeg") => "image/jpeg",
-                                            Some("gif") => "image/gif",
-                                            Some("webp") => "image/webp",
-                                            Some("svg") => "image/svg+xml",
-                                            Some("bmp") => "image/bmp",
-                                            Some("ico") => "image/x-icon",
-                                            _ => "application/octet-stream",
-                                        };
-                                        let b64 = to_base64(&bytes);
-                                        let data_url = format!("data:{};base64,{}", mime, b64);
-                                        send_to_webview(
-                                            wv,
-                                            &IpcResponse {
+                                let proxy_clone = proxy_for_ipc.clone();
+                                let req_id = request.req_id;
+                                std::thread::spawn(move || {
+                                    let p = normalize_file_path(&path_str);
+                                    let resp_result: Result<(String, &'static str, usize), String> = if !p.exists() || !p.is_file() {
+                                        Err(format!("Image file not found: {}", p.display()))
+                                    } else if let Ok(meta) = fs::metadata(&p) {
+                                        if meta.len() > MAX_IMAGE_BYTES as u64 {
+                                            Err(format!("Image exceeds {} MB limit", MAX_IMAGE_BYTES / (1024 * 1024)))
+                                        } else {
+                                            match fs::read(&p) {
+                                                Ok(bytes) => {
+                                                    let mime = detect_image_mime(&bytes, &path_str);
+                                                    let b64 = to_base64(&bytes);
+                                                    let data_url = format!("data:{};base64,{}", mime, b64);
+                                                    Ok((data_url, mime, bytes.len()))
+                                                }
+                                                Err(e) => Err(format!("Failed to read image: {}", e)),
+                                            }
+                                        }
+                                    } else {
+                                        Err(format!("Cannot inspect image file: {}", p.display()))
+                                    };
+
+                                    let resp = match resp_result {
+                                        Ok((data_url, mime, size)) => {
+                                            let meta_json = serde_json::json!({
+                                                "req_id": req_id,
+                                                "mime": mime,
+                                                "bytes": size,
+                                            });
+                                            IpcResponse {
                                                 response_type: "image_data",
                                                 path: Some(path_str),
                                                 name: None,
                                                 content: Some(data_url),
                                                 message: None,
-                                                json: None,
-
+                                                json: Some(meta_json.to_string()),
                                                 mtime: None,
-                                            },
-                                        );
+                                            }
+                                        }
+                                        Err(err) => {
+                                            let meta_json = serde_json::json!({
+                                                "req_id": req_id,
+                                                "error": err,
+                                            });
+                                            IpcResponse {
+                                                response_type: "image_data",
+                                                path: Some(path_str),
+                                                name: None,
+                                                content: None,
+                                                message: Some(err),
+                                                json: Some(meta_json.to_string()),
+                                                mtime: None,
+                                            }
+                                        }
+                                    };
+
+                                    if let Ok(json_str) = serde_json::to_string(&resp) {
+                                        let _ = proxy_clone.send_event(AppEvent::SendToWebview(json_str));
                                     }
-                                }
+                                });
+                            }
+                        }
+
+                        "fetch_image" => {
+                            if let Some(url_str) = request.url {
+                                let proxy_clone = proxy_for_ipc.clone();
+                                let req_id = request.req_id;
+                                std::thread::spawn(move || {
+                                    let resp = match fetch_remote_image(&url_str) {
+                                        Ok((bytes, mime)) => {
+                                            let b64 = to_base64(&bytes);
+                                            let data_url = format!("data:{};base64,{}", mime, b64);
+                                            let meta_json = serde_json::json!({
+                                                "req_id": req_id,
+                                                "mime": mime,
+                                                "bytes": bytes.len(),
+                                            });
+                                            IpcResponse {
+                                                response_type: "image_data",
+                                                path: Some(url_str),
+                                                name: None,
+                                                content: Some(data_url),
+                                                message: None,
+                                                json: Some(meta_json.to_string()),
+                                                mtime: None,
+                                            }
+                                        }
+                                        Err(err) => {
+                                            let meta_json = serde_json::json!({
+                                                "req_id": req_id,
+                                                "error": err,
+                                            });
+                                            IpcResponse {
+                                                response_type: "image_data",
+                                                path: Some(url_str),
+                                                name: None,
+                                                content: None,
+                                                message: Some(err),
+                                                json: Some(meta_json.to_string()),
+                                                mtime: None,
+                                            }
+                                        }
+                                    };
+
+                                    if let Ok(json_str) = serde_json::to_string(&resp) {
+                                        let _ = proxy_clone.send_event(AppEvent::SendToWebview(json_str));
+                                    }
+                                });
                             }
                         }
 
@@ -2331,5 +2516,23 @@ mod tests {
 
         let empty = encode_utf16_nul("");
         assert_eq!(empty, vec![0u16]);
+    }
+
+    #[test]
+    fn test_detect_image_mime() {
+        assert_eq!(detect_image_mime(b"GIF89a\x01\x00", "unknown.bin"), "image/gif");
+        assert_eq!(detect_image_mime(b"GIF87a\x01\x00", "https://example.com/a"), "image/gif");
+        assert_eq!(detect_image_mime(b"\x89PNG\r\n\x1a\n\x00", "a.gif"), "image/png");
+        assert_eq!(detect_image_mime(b"\xFF\xD8\xFF\xE0", "a.bin"), "image/jpeg");
+        assert_eq!(detect_image_mime(b"RIFF\x00\x00\x00\x00WEBP", "a.gif"), "image/webp");
+        assert_eq!(detect_image_mime(b"notmagic", "https://cdn.example.com/anim.GIF?v=2#top"), "image/gif");
+        assert_eq!(detect_image_mime(b"notmagic", "file.unknown"), "application/octet-stream");
+    }
+
+    #[test]
+    fn test_fetch_remote_image_rejects_non_http() {
+        assert!(fetch_remote_image("file:///C:/secret.gif").is_err());
+        assert!(fetch_remote_image("ftp://example.com/a.gif").is_err());
+        assert!(fetch_remote_image("--help").is_err());
     }
 }

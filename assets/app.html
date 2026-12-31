@@ -1829,6 +1829,270 @@
     }
 
     /* =========================================================================
+       INTERACTIVE GIF PLAYER (![name](url.gif))
+       ========================================================================= */
+    .md-gif-player {
+      display: inline-flex;
+      flex-direction: column;
+      width: fit-content;
+      min-width: min(300px, 100%);
+      max-width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 14px 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      vertical-align: middle;
+      outline: none;
+      user-select: none;
+      font-family: var(--font-ui);
+    }
+    .md-gif-player:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow), 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+    .md-gif-header {
+      background: var(--bg-secondary);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 30px;
+    }
+    .md-gif-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+    .md-gif-badge {
+      background: var(--accent-glow);
+      color: var(--accent);
+      padding: 1px 7px;
+      border-radius: 9px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .md-gif-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .md-gif-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .md-gif-status {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(166, 227, 161, 0.16);
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .md-gif-status.is-paused {
+      background: rgba(249, 226, 175, 0.16);
+      color: var(--warning);
+    }
+    .md-gif-status.is-loading {
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+    }
+    .md-gif-status.is-error {
+      background: rgba(243, 139, 168, 0.18);
+      color: var(--danger);
+    }
+    .md-gif-counter {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .md-gif-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-primary);
+      min-height: 96px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .md-gif-canvas {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      border-radius: 5px;
+      cursor: pointer;
+      touch-action: manipulation;
+      background-image:
+        linear-gradient(45deg, rgba(128, 128, 128, 0.12) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(128, 128, 128, 0.12) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.12) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.12) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .md-gif-canvas.ready {
+      display: block;
+    }
+    .md-gif-fallback-img {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      border-radius: 5px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+    .md-gif-fallback-img.visible {
+      display: block;
+    }
+    .md-gif-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px 14px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      flex-wrap: wrap;
+    }
+    .md-gif-overlay.hidden {
+      display: none;
+    }
+    .md-gif-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: agent-spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    .md-gif-error-msg {
+      color: var(--danger);
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .md-gif-controls {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .md-gif-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .md-gif-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .md-gif-btn:hover:not(:disabled) {
+      background: var(--border);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .md-gif-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .md-gif-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .md-gif-btn.primary {
+      background: var(--accent);
+      color: #11111b;
+      border-color: var(--accent);
+      min-width: 82px;
+    }
+    [data-theme="light"] .md-gif-btn.primary {
+      color: #ffffff;
+    }
+    .md-gif-btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      color: #11111b;
+      border-color: var(--accent-hover);
+    }
+    [data-theme="light"] .md-gif-btn.primary:hover:not(:disabled) {
+      color: #ffffff;
+    }
+    .md-gif-scrubber-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 90px;
+      gap: 6px;
+    }
+    .md-gif-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+      touch-action: none;
+    }
+    .md-gif-scrubber:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    body.is-android .md-gif-btn {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      min-height: 34px;
+    }
+    body.is-android .md-gif-scrubber {
+      height: 22px;
+    }
+    @media (max-width: 640px) {
+      .md-gif-player {
+        width: 100%;
+        min-width: 0;
+      }
+      .md-gif-controls {
+        gap: 6px;
+      }
+      .md-gif-btn {
+        padding: 6px 10px;
+      }
+    }
+
+    /* =========================================================================
        RESIZABLE DIAGRAM CARDS & DRAGGABLE CANVAS (DIAGRAMS.NET STYLE)
        ========================================================================= */
     .diagram-card {
@@ -7796,6 +8060,10 @@
           if (typeof PreviewCursor !== 'undefined' && PreviewCursor.isEnabled() && typeof App !== 'undefined' && App.mode === 'preview') {
             PreviewCursor.updateCursorGeometry();
           }
+          if (typeof GifPlayerManager !== 'undefined') {
+            GifPlayerManager.initAll(slideEl);
+            GifPlayerManager.ensureTicker();
+          }
         }, 35);
       },
 
@@ -7818,8 +8086,8 @@
                 swipeEligible = false;
                 return;
               }
-              // Never hijack touch interactions inside interactive diagrams or scrollable code boxes
-              if (e.target.closest('.diagram-card, .diagram-body, .dyn-graph-viewport, button, a, input, select')) {
+              // Never hijack touch interactions inside interactive diagrams, GIF controls, or scrollable code boxes
+              if (e.target.closest('.diagram-card, .diagram-body, .dyn-graph-viewport, .md-gif-player, .md-gif-controls, .md-gif-scrubber, button, a, input, select')) {
                 swipeEligible = false;
                 return;
               }
@@ -7856,6 +8124,1165 @@
             }
           });
         });
+      }
+    };
+
+    /* =========================================================================
+       4.6. PURE-JS GIF87a/GIF89a DECODER & INTERACTIVE GIF PLAYER CONTROLLER
+       ========================================================================= */
+    const GifDecoder = {
+      isGifBytes(bytes) {
+        if (!bytes || bytes.length < 6) return false;
+        // "GIF87a" or "GIF89a"
+        return (
+          bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 &&
+          bytes[3] === 0x38 && (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+          bytes[5] === 0x61
+        );
+      },
+
+      decodeDataUrlToBytes(dataUrl) {
+        if (!dataUrl || typeof dataUrl !== 'string') return null;
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx === -1) return null;
+        const header = dataUrl.slice(0, commaIdx);
+        const payload = dataUrl.slice(commaIdx + 1);
+        if (/;base64/i.test(header)) {
+          const bin = atob(payload.replace(/\s+/g, ''));
+          const len = bin.length;
+          const bytes = new Uint8Array(len);
+          for (let i = 0; i < len; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          return bytes;
+        }
+        const decoded = decodeURIComponent(payload);
+        const bytes = new Uint8Array(decoded.length);
+        for (let i = 0; i < decoded.length; i++) {
+          bytes[i] = decoded.charCodeAt(i) & 0xFF;
+        }
+        return bytes;
+      },
+
+      lzwDecode(minCodeSize, stream, expectedPixels) {
+        const out = new Uint8Array(expectedPixels);
+        if (minCodeSize < 2 || minCodeSize > 11 || !stream || stream.length === 0) {
+          return out;
+        }
+
+        const clearCode = 1 << minCodeSize;
+        const eoiCode = clearCode + 1;
+        const MAX_CODE = 4096;
+
+        const prefix = new Int32Array(MAX_CODE);
+        const suffix = new Uint8Array(MAX_CODE);
+        const pixelStack = new Uint8Array(MAX_CODE + 1);
+
+        for (let i = 0; i < clearCode; i++) {
+          prefix[i] = 0;
+          suffix[i] = i;
+        }
+
+        let codeSize = minCodeSize + 1;
+        let codeMask = (1 << codeSize) - 1;
+        let available = eoiCode + 1;
+        let oldCode = -1;
+        let firstChar = 0;
+
+        let datum = 0;
+        let bits = 0;
+        let bytePos = 0;
+        const streamLen = stream.length;
+        let outPos = 0;
+
+        while (outPos < expectedPixels) {
+          while (bits < codeSize) {
+            if (bytePos >= streamLen) {
+              return out;
+            }
+            datum |= stream[bytePos++] << bits;
+            bits += 8;
+          }
+
+          let code = datum & codeMask;
+          datum >>= codeSize;
+          bits -= codeSize;
+
+          if (code === clearCode) {
+            codeSize = minCodeSize + 1;
+            codeMask = (1 << codeSize) - 1;
+            available = eoiCode + 1;
+            oldCode = -1;
+            continue;
+          }
+          if (code === eoiCode) {
+            break;
+          }
+
+          if (oldCode === -1) {
+            if (code >= clearCode) break;
+            out[outPos++] = suffix[code];
+            oldCode = code;
+            firstChar = code;
+            continue;
+          }
+
+          const inCode = code;
+          let top = 0;
+
+          if (code >= available) {
+            if (code > available) break;
+            pixelStack[top++] = firstChar;
+            code = oldCode;
+          }
+
+          while (code >= clearCode) {
+            pixelStack[top++] = suffix[code];
+            code = prefix[code];
+            if (top >= MAX_CODE) break;
+          }
+
+          firstChar = suffix[code] & 0xFF;
+          pixelStack[top++] = firstChar;
+
+          if (available < MAX_CODE) {
+            prefix[available] = oldCode;
+            suffix[available] = firstChar;
+            available++;
+            if ((available & codeMask) === 0 && available < MAX_CODE) {
+              codeSize++;
+              codeMask = (1 << codeSize) - 1;
+            }
+          }
+
+          oldCode = inCode;
+          while (top > 0 && outPos < expectedPixels) {
+            out[outPos++] = pixelStack[--top];
+          }
+        }
+
+        return out;
+      },
+
+      deinterlace(pixels, width, height) {
+        const out = new Uint8Array(pixels.length);
+        const passes = [
+          { start: 0, step: 8 },
+          { start: 4, step: 8 },
+          { start: 2, step: 4 },
+          { start: 1, step: 2 }
+        ];
+        let srcRow = 0;
+        for (let p = 0; p < passes.length; p++) {
+          const { start, step } = passes[p];
+          for (let dstRow = start; dstRow < height; dstRow += step) {
+            const srcOffset = srcRow * width;
+            const dstOffset = dstRow * width;
+            if (srcOffset + width <= pixels.length && dstOffset + width <= out.length) {
+              out.set(pixels.subarray(srcOffset, srcOffset + width), dstOffset);
+            }
+            srcRow++;
+          }
+        }
+        return out;
+      },
+
+      decode(bytes) {
+        if (!this.isGifBytes(bytes)) {
+          throw new Error('Not a valid GIF87a/GIF89a binary stream');
+        }
+
+        const len = bytes.length;
+        if (len < 13) {
+          throw new Error('Truncated GIF header');
+        }
+
+        let pos = 6;
+        const readU16 = () => {
+          const v = bytes[pos] | (bytes[pos + 1] << 8);
+          pos += 2;
+          return v;
+        };
+
+        const readSubBlocks = () => {
+          const chunks = [];
+          let total = 0;
+          while (pos < len) {
+            const blockSize = bytes[pos++];
+            if (blockSize === 0) break;
+            const end = Math.min(pos + blockSize, len);
+            chunks.push(bytes.subarray(pos, end));
+            total += (end - pos);
+            pos = end;
+          }
+          if (chunks.length === 1) return chunks[0];
+          const joined = new Uint8Array(total);
+          let off = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            joined.set(chunks[i], off);
+            off += chunks[i].length;
+          }
+          return joined;
+        };
+
+        const skipSubBlocks = () => {
+          while (pos < len) {
+            const blockSize = bytes[pos++];
+            if (blockSize === 0) break;
+            pos = Math.min(pos + blockSize, len);
+          }
+        };
+
+        let width = readU16();
+        let height = readU16();
+        const packed = bytes[pos++];
+        const bgColorIndex = bytes[pos++];
+        pos++; // pixelAspectRatio
+
+        const hasGct = (packed & 0x80) !== 0;
+        const gctCount = 1 << ((packed & 0x07) + 1);
+        let gct = null;
+        if (hasGct) {
+          const gctBytes = gctCount * 3;
+          gct = bytes.subarray(pos, Math.min(pos + gctBytes, len));
+          pos += gctBytes;
+        }
+
+        const fallbackPalette = new Uint8Array(256 * 3);
+        for (let i = 0; i < 256; i++) {
+          fallbackPalette[i * 3] = i;
+          fallbackPalette[i * 3 + 1] = i;
+          fallbackPalette[i * 3 + 2] = i;
+        }
+
+        let loopCount = 0;
+        let gce = {
+          disposal: 0,
+          delayMs: 100,
+          transparentIndex: -1
+        };
+        const frames = [];
+
+        while (pos < len) {
+          const blockId = bytes[pos++];
+          if (blockId === 0x3B) {
+            // Trailer
+            break;
+          } else if (blockId === 0x21) {
+            // Extension
+            if (pos >= len) break;
+            const label = bytes[pos++];
+            if (label === 0xF9) {
+              // Graphic Control Extension
+              const blockSize = bytes[pos++];
+              if (blockSize >= 4 && pos + blockSize <= len) {
+                const gcePacked = bytes[pos];
+                const delayCs = bytes[pos + 1] | (bytes[pos + 2] << 8);
+                const transIdx = bytes[pos + 3];
+                const hasTrans = (gcePacked & 0x01) !== 0;
+                gce = {
+                  disposal: (gcePacked >> 2) & 0x07,
+                  delayMs: delayCs <= 1 ? 100 : delayCs * 10,
+                  transparentIndex: hasTrans ? transIdx : -1
+                };
+              }
+              pos = Math.min(pos + blockSize, len);
+              skipSubBlocks();
+            } else if (label === 0xFF) {
+              // Application Extension
+              const blockSize = bytes[pos++];
+              let appId = '';
+              if (blockSize > 0 && pos + blockSize <= len) {
+                for (let k = 0; k < blockSize; k++) {
+                  appId += String.fromCharCode(bytes[pos + k]);
+                }
+              }
+              pos = Math.min(pos + blockSize, len);
+              const subData = readSubBlocks();
+              if ((appId === 'NETSCAPE2.0' || appId === 'ANIMEXTS1.0') && subData.length >= 3 && subData[0] === 0x01) {
+                loopCount = subData[1] | (subData[2] << 8);
+              }
+            } else {
+              skipSubBlocks();
+            }
+          } else if (blockId === 0x2C) {
+            // Image Descriptor
+            if (pos + 9 > len) break;
+            const left = readU16();
+            const top = readU16();
+            const fw = readU16();
+            const fh = readU16();
+            const imgPacked = bytes[pos++];
+
+            const hasLct = (imgPacked & 0x80) !== 0;
+            const interlaced = (imgPacked & 0x40) !== 0;
+            const lctCount = 1 << ((imgPacked & 0x07) + 1);
+            let palette = gct || fallbackPalette;
+            if (hasLct) {
+              const lctBytes = lctCount * 3;
+              palette = bytes.subarray(pos, Math.min(pos + lctBytes, len));
+              pos += lctBytes;
+            }
+
+            if (pos >= len) break;
+            const minCodeSize = bytes[pos++];
+            const compressed = readSubBlocks();
+
+            if (fw > 0 && fh > 0 && fw <= 16384 && fh <= 16384) {
+              const pixelCount = fw * fh;
+              let pixels = this.lzwDecode(minCodeSize, compressed, pixelCount);
+              if (interlaced) {
+                pixels = this.deinterlace(pixels, fw, fh);
+              }
+              if (width === 0) width = left + fw;
+              if (height === 0) height = top + fh;
+
+              frames.push({
+                left,
+                top,
+                width: fw,
+                height: fh,
+                delayMs: gce.delayMs,
+                disposal: gce.disposal,
+                transparentIndex: gce.transparentIndex,
+                pixels,
+                palette
+              });
+            }
+
+            gce = {
+              disposal: 0,
+              delayMs: 100,
+              transparentIndex: -1
+            };
+          } else if (blockId === 0x00) {
+            // Stray padding byte
+            continue;
+          } else {
+            // Unknown block; stop safely if we already decoded frames
+            if (frames.length > 0) break;
+          }
+        }
+
+        if (frames.length === 0 || width <= 0 || height <= 0) {
+          throw new Error('GIF contains no decodable frames');
+        }
+
+        return {
+          width,
+          height,
+          bgColorIndex,
+          loopCount,
+          frames
+        };
+      }
+    };
+
+    class GifFrameCompositor {
+      constructor(gif) {
+        this.gif = gif;
+        this.width = gif.width;
+        this.height = gif.height;
+        this.frameBytes = this.width * this.height * 4;
+        const totalRgbaBytes = this.frameBytes * gif.frames.length;
+        // Full cache for normal GIFs (<= 24 MB uncompressed RGBA); sparse checkpoints for huge HD GIFs
+        this.fullCacheMode = totalRgbaBytes <= 24 * 1024 * 1024;
+        this.renderedCache = this.fullCacheMode ? new Array(gif.frames.length) : null;
+        this.builtCount = 0;
+
+        this.workRgba = new Uint8ClampedArray(this.frameBytes);
+        this.preparedForIndex = 0;
+        this.checkpointStride = 10;
+        this.checkpoints = new Map();
+        this.checkpoints.set(0, new Uint8ClampedArray(this.frameBytes));
+        this.maxCheckpoints = Math.max(2, Math.floor((20 * 1024 * 1024) / Math.max(1, this.frameBytes)));
+      }
+
+      _paintFrameOnto(rgba, frame) {
+        const { left, top, width: fw, height: fh, pixels, palette, transparentIndex } = frame;
+        const sw = this.width;
+        const sh = this.height;
+        const palLen = palette ? palette.length : 0;
+
+        for (let py = 0; py < fh; py++) {
+          const cy = top + py;
+          if (cy < 0 || cy >= sh) continue;
+          const srcRow = py * fw;
+          const dstRow = cy * sw;
+          for (let px = 0; px < fw; px++) {
+            const cx = left + px;
+            if (cx < 0 || cx >= sw) continue;
+            const idx = pixels[srcRow + px];
+            if (idx === transparentIndex) continue;
+            const pOff = idx * 3;
+            if (pOff + 2 >= palLen) continue;
+            const dOff = (dstRow + cx) * 4;
+            rgba[dOff] = palette[pOff];
+            rgba[dOff + 1] = palette[pOff + 1];
+            rgba[dOff + 2] = palette[pOff + 2];
+            rgba[dOff + 3] = 255;
+          }
+        }
+      }
+
+      _applyDisposal(rgba, frame, savedPrev) {
+        if (frame.disposal === 2) {
+          const { left, top, width: fw, height: fh } = frame;
+          const sw = this.width;
+          const sh = this.height;
+          const x0 = Math.max(0, left);
+          const y0 = Math.max(0, top);
+          const x1 = Math.min(sw, left + fw);
+          const y1 = Math.min(sh, top + fh);
+          for (let cy = y0; cy < y1; cy++) {
+            rgba.fill(0, (cy * sw + x0) * 4, (cy * sw + x1) * 4);
+          }
+        } else if (frame.disposal === 3 && savedPrev) {
+          rgba.set(savedPrev);
+        }
+      }
+
+      getFrameRgba(targetIndex) {
+        const count = this.gif.frames.length;
+        const idx = ((targetIndex % count) + count) % count;
+
+        if (this.fullCacheMode) {
+          if (this.renderedCache[idx]) {
+            return this.renderedCache[idx];
+          }
+          while (this.builtCount <= idx) {
+            const fIdx = this.builtCount;
+            const frame = this.gif.frames[fIdx];
+            const savedPrev = frame.disposal === 3 ? new Uint8ClampedArray(this.workRgba) : null;
+            this._paintFrameOnto(this.workRgba, frame);
+            this.renderedCache[fIdx] = new Uint8ClampedArray(this.workRgba);
+            this._applyDisposal(this.workRgba, frame, savedPrev);
+            this.builtCount++;
+          }
+          return this.renderedCache[idx];
+        }
+
+        // Large GIF checkpoint mode
+        if (idx !== this.preparedForIndex) {
+          let bestCp = 0;
+          for (const cpIdx of this.checkpoints.keys()) {
+            if (cpIdx <= idx && cpIdx >= bestCp) {
+              bestCp = cpIdx;
+            }
+          }
+          this.workRgba.set(this.checkpoints.get(bestCp));
+          for (let i = bestCp; i < idx; i++) {
+            const f = this.gif.frames[i];
+            const saved = f.disposal === 3 ? new Uint8ClampedArray(this.workRgba) : null;
+            this._paintFrameOnto(this.workRgba, f);
+            this._applyDisposal(this.workRgba, f, saved);
+            const nextIdx = i + 1;
+            if (nextIdx % this.checkpointStride === 0 && !this.checkpoints.has(nextIdx) && this.checkpoints.size < this.maxCheckpoints) {
+              this.checkpoints.set(nextIdx, new Uint8ClampedArray(this.workRgba));
+            }
+          }
+          this.preparedForIndex = idx;
+        }
+
+        const frame = this.gif.frames[idx];
+        const savedPrev = frame.disposal === 3 ? new Uint8ClampedArray(this.workRgba) : null;
+        this._paintFrameOnto(this.workRgba, frame);
+        const displayCopy = new Uint8ClampedArray(this.workRgba);
+        this._applyDisposal(this.workRgba, frame, savedPrev);
+        this.preparedForIndex = idx + 1;
+        if (this.preparedForIndex >= count) {
+          this.workRgba.fill(0);
+          this.preparedForIndex = 0;
+        } else if (
+          this.preparedForIndex % this.checkpointStride === 0 &&
+          !this.checkpoints.has(this.preparedForIndex) &&
+          this.checkpoints.size < this.maxCheckpoints
+        ) {
+          this.checkpoints.set(this.preparedForIndex, new Uint8ClampedArray(this.workRgba));
+        }
+        return displayCopy;
+      }
+    }
+
+    const GifPlayerManager = {
+      instances: new Map(),
+      decodedCache: new Map(),
+      playbackStateCache: new Map(),
+      pendingIpc: new Map(),
+      inFlightLoads: new Map(),
+      _rafId: null,
+      _reqSeq: 1,
+      _visibilityBound: false,
+      MAX_CACHE_ENTRIES: 16,
+
+      _touchCache(key, value) {
+        if (this.decodedCache.has(key)) {
+          this.decodedCache.delete(key);
+        }
+        this.decodedCache.set(key, value);
+        while (this.decodedCache.size > this.MAX_CACHE_ENTRIES) {
+          const oldest = this.decodedCache.keys().next().value;
+          this.decodedCache.delete(oldest);
+        }
+      },
+
+      _cacheKey(displayUrl, localPath) {
+        return localPath ? ('local:' + localPath) : ('url:' + displayUrl);
+      },
+
+      _bindVisibilityOnce() {
+        if (this._visibilityBound) return;
+        this._visibilityBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this._stopTicker();
+          } else {
+            const now = performance.now();
+            this.instances.forEach(inst => {
+              if (inst.ready && inst.playing) {
+                const frame = inst.gif.frames[inst.currentFrame];
+                inst.nextFrameAt = now + (frame ? frame.delayMs : 100);
+              }
+            });
+            this.ensureTicker();
+          }
+        });
+      },
+
+      requestIpcImage(cmd, payload) {
+        return new Promise((resolve, reject) => {
+          const reqId = 'gifreq_' + (this._reqSeq++) + '_' + Date.now();
+          const timer = setTimeout(() => {
+            if (this.pendingIpc.has(reqId)) {
+              this.pendingIpc.delete(reqId);
+              reject(new Error('Image fetch timed out'));
+            }
+          }, 30000);
+          this.pendingIpc.set(reqId, { resolve, reject, timer });
+          App.sendIpc(cmd, { ...payload, req_id: reqId });
+        });
+      },
+
+      handleIpcImageData(data) {
+        if (!data) return;
+        let meta = null;
+        if (data.json) {
+          try { meta = JSON.parse(data.json); } catch (_) {}
+        }
+        const reqId = meta && meta.req_id ? String(meta.req_id) : '';
+        if (reqId && this.pendingIpc.has(reqId)) {
+          const entry = this.pendingIpc.get(reqId);
+          this.pendingIpc.delete(reqId);
+          clearTimeout(entry.timer);
+          if (data.content) {
+            entry.resolve({
+              dataUrl: data.content,
+              mime: (meta && meta.mime) || ''
+            });
+          } else {
+            entry.reject(new Error((meta && meta.error) || data.message || 'Failed to load GIF'));
+          }
+        }
+      },
+
+      async loadGifAsset(displayUrl, localPath) {
+        const key = this._cacheKey(displayUrl, localPath);
+        if (this.decodedCache.has(key)) {
+          const cached = this.decodedCache.get(key);
+          this._touchCache(key, cached);
+          return cached;
+        }
+        if (this.inFlightLoads.has(key)) {
+          return this.inFlightLoads.get(key);
+        }
+
+        const promise = (async () => {
+          let bytes = null;
+          let fallbackDataUrl = '';
+          let detectedMime = '';
+          const hasNativeBridge = Boolean(window.ipc || (window.AndroidBridge && typeof window.AndroidBridge.postMessage === 'function'));
+
+          // 1. Inline data URI
+          if (/^data:/i.test(displayUrl)) {
+            fallbackDataUrl = displayUrl;
+            bytes = GifDecoder.decodeDataUrlToBytes(displayUrl);
+          }
+
+          // 2. Check App.imageCache (already read via IPC)
+          if (!bytes && typeof App !== 'undefined' && App.imageCache) {
+            const cleanLocal = localPath ? App.cleanPath(localPath) : '';
+            const cachedDataUrl =
+              (localPath && App.imageCache.get(localPath)) ||
+              (cleanLocal && App.imageCache.get(cleanLocal)) ||
+              App.imageCache.get(displayUrl);
+            if (cachedDataUrl && /^data:/i.test(cachedDataUrl)) {
+              fallbackDataUrl = cachedDataUrl;
+              bytes = GifDecoder.decodeDataUrlToBytes(cachedDataUrl);
+            }
+          }
+
+          // 3. Local file path
+          if (!bytes && localPath) {
+            if (hasNativeBridge) {
+              const res = await this.requestIpcImage('read_image', { path: localPath });
+              fallbackDataUrl = res.dataUrl;
+              detectedMime = res.mime || '';
+              if (typeof App !== 'undefined' && App.imageCache) {
+                App.imageCache.set(localPath, res.dataUrl);
+                const cleanLocal = App.cleanPath(localPath);
+                if (cleanLocal) App.imageCache.set(cleanLocal, res.dataUrl);
+              }
+              bytes = GifDecoder.decodeDataUrlToBytes(res.dataUrl);
+            } else {
+              const resp = await fetch(displayUrl);
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              bytes = new Uint8Array(await resp.arrayBuffer());
+            }
+          }
+
+          // 4. Remote HTTP/HTTPS or blob/asset/content URL
+          if (!bytes) {
+            if (/^content:/i.test(displayUrl) && hasNativeBridge) {
+              const res = await this.requestIpcImage('read_image', { path: displayUrl });
+              fallbackDataUrl = res.dataUrl;
+              detectedMime = res.mime || '';
+              bytes = GifDecoder.decodeDataUrlToBytes(res.dataUrl);
+            } else {
+              let directErr = null;
+              try {
+                const resp = await fetch(displayUrl, {
+                  headers: { 'Accept': 'image/gif, image/*;q=0.8' }
+                });
+                if (!resp.ok) {
+                  throw new Error(`HTTP ${resp.status}`);
+                }
+                detectedMime = (resp.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+                bytes = new Uint8Array(await resp.arrayBuffer());
+              } catch (err) {
+                directErr = err;
+              }
+
+              // Fallback to native IPC HTTP fetch (bypasses WebView CORS restrictions on PC & Android)
+              if ((!bytes || bytes.length === 0) && /^https?:\/\//i.test(displayUrl) && hasNativeBridge) {
+                const res = await this.requestIpcImage('fetch_image', { url: displayUrl });
+                fallbackDataUrl = res.dataUrl;
+                detectedMime = res.mime || detectedMime;
+                if (typeof App !== 'undefined' && App.imageCache) {
+                  App.imageCache.set(displayUrl, res.dataUrl);
+                }
+                bytes = GifDecoder.decodeDataUrlToBytes(res.dataUrl);
+              } else if (!bytes || bytes.length === 0) {
+                throw directErr || new Error('Unable to load GIF data');
+              }
+            }
+          }
+
+          if (GifDecoder.isGifBytes(bytes)) {
+            const gif = GifDecoder.decode(bytes);
+            const asset = { kind: 'gif', gif };
+            this._touchCache(key, asset);
+            return asset;
+          }
+
+          // Non-GIF binary served under a .gif URL (e.g., PNG/JPEG/WebP): try native ImageDecoder if available, else <img> fallback
+          const sniffedMime = detectedMime || this._sniffMime(bytes);
+          if (typeof window.ImageDecoder === 'function' && sniffedMime && sniffedMime !== 'application/octet-stream') {
+            try {
+              const supported = await window.ImageDecoder.isTypeSupported(sniffedMime);
+              if (supported) {
+                const decoder = new window.ImageDecoder({ data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), type: sniffedMime });
+                await decoder.tracks.ready;
+                const track = decoder.tracks.selectedTrack;
+                const count = track ? Math.min(track.frameCount || 1, 600) : 1;
+                if (count > 1) {
+                  const decodedFrames = [];
+                  let w = 0, h = 0;
+                  for (let i = 0; i < count; i++) {
+                    const res = await decoder.decode({ frameIndex: i });
+                    const vf = res.image;
+                    w = vf.displayWidth || vf.codedWidth;
+                    h = vf.displayHeight || vf.codedHeight;
+                    const c = document.createElement('canvas');
+                    c.width = w;
+                    c.height = h;
+                    const cx = c.getContext('2d');
+                    cx.drawImage(vf, 0, 0, w, h);
+                    const imgData = cx.getImageData(0, 0, w, h);
+                    const durMs = vf.duration ? Math.max(20, Math.round(vf.duration / 1000)) : 100;
+                    decodedFrames.push({ rgba: imgData.data, delayMs: durMs });
+                    vf.close();
+                  }
+                  decoder.close();
+                  const asset = {
+                    kind: 'rgba_frames',
+                    gif: { width: w, height: h, loopCount: 0, frames: decodedFrames }
+                  };
+                  this._touchCache(key, asset);
+                  return asset;
+                }
+                decoder.close();
+              }
+            } catch (_) {}
+          }
+
+          // Graceful static/native <img> fallback
+          const blobUrl = fallbackDataUrl || URL.createObjectURL(new Blob([bytes], { type: sniffedMime || 'image/gif' }));
+          const asset = { kind: 'fallback_img', fallbackSrc: blobUrl };
+          this._touchCache(key, asset);
+          return asset;
+        })();
+
+        this.inFlightLoads.set(key, promise);
+        try {
+          return await promise;
+        } finally {
+          this.inFlightLoads.delete(key);
+        }
+      },
+
+      _sniffMime(bytes) {
+        if (!bytes || bytes.length < 4) return '';
+        if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) return 'image/png';
+        if (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return 'image/jpeg';
+        if (bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+            bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return 'image/webp';
+        return '';
+      },
+
+      destroyAll(container) {
+        const target = container || null;
+        for (const [id, inst] of Array.from(this.instances.entries())) {
+          if (!target || !inst.rootEl || !inst.rootEl.isConnected || target.contains(inst.rootEl)) {
+            if (inst.stateKey && inst.ready) {
+              this.playbackStateCache.set(inst.stateKey, {
+                playing: inst.playing,
+                currentFrame: inst.currentFrame
+              });
+            }
+            inst.destroyed = true;
+            this.instances.delete(id);
+          }
+        }
+        if (this.instances.size === 0) {
+          this._stopTicker();
+        }
+      },
+
+      _pruneDisconnected() {
+        for (const [id, inst] of Array.from(this.instances.entries())) {
+          if (!inst.rootEl || !inst.rootEl.isConnected) {
+            if (inst.stateKey && inst.ready) {
+              this.playbackStateCache.set(inst.stateKey, {
+                playing: inst.playing,
+                currentFrame: inst.currentFrame
+              });
+            }
+            inst.destroyed = true;
+            this.instances.delete(id);
+          }
+        }
+      },
+
+      initAll(container) {
+        this._bindVisibilityOnce();
+        this._pruneDisconnected();
+        const scope = container || document;
+        const players = scope.querySelectorAll('.md-gif-player');
+        const occurrenceMap = new Map();
+
+        players.forEach(rootEl => {
+          const id = rootEl.id;
+          if (!id) return;
+          if (this.instances.has(id) && this.instances.get(id).rootEl === rootEl) return;
+
+          const displayUrl = rootEl.getAttribute('data-gif-src') || '';
+          const localPath = rootEl.getAttribute('data-gif-local-src') || '';
+          const baseKey = this._cacheKey(displayUrl, localPath);
+          const occIdx = occurrenceMap.get(baseKey) || 0;
+          occurrenceMap.set(baseKey, occIdx + 1);
+          const stateKey = baseKey + '#' + occIdx;
+
+          const inst = {
+            id,
+            rootEl,
+            displayUrl,
+            localPath,
+            stateKey,
+            canvas: rootEl.querySelector('.md-gif-canvas'),
+            ctx: null,
+            imageData: null,
+            fallbackImg: rootEl.querySelector('.md-gif-fallback-img'),
+            overlayEl: rootEl.querySelector('.md-gif-overlay'),
+            statusEl: rootEl.querySelector('.md-gif-status'),
+            counterEl: rootEl.querySelector('.md-gif-counter'),
+            prevBtn: rootEl.querySelector('.md-gif-btn-prev'),
+            playBtn: rootEl.querySelector('.md-gif-btn-play'),
+            nextBtn: rootEl.querySelector('.md-gif-btn-next'),
+            scrubber: rootEl.querySelector('.md-gif-scrubber'),
+            gif: null,
+            assetKind: 'gif',
+            compositor: null,
+            ready: false,
+            playing: true,
+            currentFrame: 0,
+            nextFrameAt: 0,
+            destroyed: false
+          };
+
+          if (inst.canvas) {
+            inst.ctx = inst.canvas.getContext('2d');
+          }
+
+          // Bind canvas click -> toggle pause/resume
+          if (inst.canvas) {
+            inst.canvas.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              this.togglePlay(id, e);
+            });
+          }
+
+          // Bind scrubber input
+          if (inst.scrubber) {
+            const onScrub = (e) => {
+              e.stopPropagation();
+              const val = parseInt(inst.scrubber.value, 10);
+              if (!Number.isNaN(val)) {
+                this.seekTo(id, val);
+              }
+            };
+            inst.scrubber.addEventListener('input', onScrub);
+            inst.scrubber.addEventListener('click', (e) => e.stopPropagation());
+          }
+
+          // Bind keyboard shortcuts when player has focus
+          rootEl.addEventListener('keydown', (e) => {
+            if (!inst.ready) return;
+            if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+              e.preventDefault();
+              e.stopPropagation();
+              this.togglePlay(id);
+            } else if (e.key === 'ArrowLeft' || e.key === ',') {
+              e.preventDefault();
+              e.stopPropagation();
+              this.stepFrame(id, -1);
+            } else if (e.key === 'ArrowRight' || e.key === '.') {
+              e.preventDefault();
+              e.stopPropagation();
+              this.stepFrame(id, 1);
+            }
+          });
+
+          this.instances.set(id, inst);
+          this._startLoad(inst);
+        });
+      },
+
+      async _startLoad(inst) {
+        this._setUiLoading(inst);
+        try {
+          const asset = await this.loadGifAsset(inst.displayUrl, inst.localPath);
+          if (inst.destroyed || !inst.rootEl.isConnected) return;
+
+          if (asset.kind === 'fallback_img') {
+            this._mountFallbackImage(inst, asset.fallbackSrc);
+            return;
+          }
+
+          inst.assetKind = asset.kind;
+          inst.gif = asset.gif;
+          inst.compositor = asset.kind === 'gif' ? new GifFrameCompositor(asset.gif) : null;
+
+          if (inst.canvas && inst.ctx) {
+            inst.canvas.width = asset.gif.width;
+            inst.canvas.height = asset.gif.height;
+            inst.imageData = inst.ctx.createImageData(asset.gif.width, asset.gif.height);
+            inst.canvas.classList.add('ready');
+          }
+          if (inst.fallbackImg) inst.fallbackImg.classList.remove('visible');
+          if (inst.overlayEl) inst.overlayEl.classList.add('hidden');
+
+          const total = asset.gif.frames.length;
+          const saved = this.playbackStateCache.get(inst.stateKey);
+          inst.currentFrame = saved ? Math.min(Math.max(0, saved.currentFrame), total - 1) : 0;
+          inst.playing = total > 1 ? (saved ? Boolean(saved.playing) : true) : false;
+          inst.ready = true;
+
+          if (inst.scrubber) {
+            inst.scrubber.min = '0';
+            inst.scrubber.max = String(Math.max(0, total - 1));
+            inst.scrubber.value = String(inst.currentFrame);
+            inst.scrubber.disabled = total <= 1;
+          }
+
+          this._renderFrame(inst, inst.currentFrame);
+          this._syncControlsUi(inst);
+
+          if (inst.playing) {
+            const delay = asset.gif.frames[inst.currentFrame].delayMs || 100;
+            inst.nextFrameAt = performance.now() + delay;
+            this.ensureTicker();
+          }
+        } catch (err) {
+          if (inst.destroyed || !inst.rootEl.isConnected) return;
+          // If native <img> can still render an external URL (e.g. standalone browser without IPC), try showing it with fallback notice
+          const isHttp = /^https?:\/\//i.test(inst.displayUrl);
+          const hasNativeBridge = Boolean(window.ipc || (window.AndroidBridge && typeof window.AndroidBridge.postMessage === 'function'));
+          if (isHttp && !hasNativeBridge) {
+            this._mountFallbackImage(inst, inst.displayUrl, 'CORS blocked frame controls');
+          } else {
+            this._setUiError(inst, (err && err.message) ? err.message : 'Failed to load GIF');
+          }
+        }
+      },
+
+      _mountFallbackImage(inst, src, noteText = 'STATIC') {
+        inst.ready = false;
+        inst.playing = false;
+        if (inst.canvas) inst.canvas.classList.remove('ready');
+        if (inst.overlayEl) inst.overlayEl.classList.add('hidden');
+        if (inst.fallbackImg) {
+          inst.fallbackImg.onerror = () => {
+            inst.fallbackImg.classList.remove('visible');
+            this._setUiError(inst, 'Image not found or failed to load');
+          };
+          inst.fallbackImg.src = src;
+          inst.fallbackImg.classList.add('visible');
+        }
+        if (inst.statusEl) {
+          inst.statusEl.textContent = noteText;
+          inst.statusEl.className = 'md-gif-status is-paused';
+        }
+        if (inst.counterEl) inst.counterEl.textContent = '1 / 1';
+        [inst.prevBtn, inst.playBtn, inst.nextBtn, inst.scrubber].forEach(el => {
+          if (el) el.disabled = true;
+        });
+      },
+
+      _setUiLoading(inst) {
+        if (inst.statusEl) {
+          inst.statusEl.textContent = 'LOADING';
+          inst.statusEl.className = 'md-gif-status is-loading';
+        }
+        if (inst.counterEl) inst.counterEl.textContent = '-- / --';
+        if (inst.overlayEl) {
+          inst.overlayEl.classList.remove('hidden');
+          inst.overlayEl.innerHTML = '<span class="md-gif-spinner"></span><span>Loading GIF...</span>';
+        }
+        [inst.prevBtn, inst.playBtn, inst.nextBtn, inst.scrubber].forEach(el => {
+          if (el) el.disabled = true;
+        });
+      },
+
+      _setUiError(inst, message) {
+        inst.ready = false;
+        inst.playing = false;
+        if (inst.canvas) inst.canvas.classList.remove('ready');
+        if (inst.fallbackImg) inst.fallbackImg.classList.remove('visible');
+        if (inst.statusEl) {
+          inst.statusEl.textContent = 'ERROR';
+          inst.statusEl.className = 'md-gif-status is-error';
+        }
+        if (inst.counterEl) inst.counterEl.textContent = '0 / 0';
+        if (inst.overlayEl) {
+          inst.overlayEl.classList.remove('hidden');
+          inst.overlayEl.innerHTML = `
+            <span class="md-gif-error-msg">⚠️ ${escapeHtml(message)}</span>
+            <button type="button" class="md-gif-btn" onclick="GifPlayerManager.retry('${inst.id}', event)">↻ Retry</button>
+          `;
+        }
+        [inst.prevBtn, inst.playBtn, inst.nextBtn, inst.scrubber].forEach(el => {
+          if (el) el.disabled = true;
+        });
+      },
+
+      _renderFrame(inst, frameIndex) {
+        if (!inst || !inst.gif || !inst.ctx || !inst.imageData) return;
+        const frames = inst.gif.frames;
+        const total = frames.length;
+        const idx = ((frameIndex % total) + total) % total;
+        inst.currentFrame = idx;
+
+        const rgba = inst.assetKind === 'rgba_frames'
+          ? frames[idx].rgba
+          : inst.compositor.getFrameRgba(idx);
+
+        inst.imageData.data.set(rgba);
+        inst.ctx.putImageData(inst.imageData, 0, 0);
+
+        if (inst.counterEl) {
+          inst.counterEl.textContent = `${idx + 1} / ${total}`;
+        }
+        if (inst.scrubber) {
+          inst.scrubber.value = String(idx);
+        }
+        if (inst.stateKey) {
+          this.playbackStateCache.set(inst.stateKey, {
+            playing: inst.playing,
+            currentFrame: inst.currentFrame
+          });
+        }
+      },
+
+      _syncControlsUi(inst) {
+        const total = inst.gif ? inst.gif.frames.length : 0;
+        const isMulti = total > 1;
+
+        if (inst.prevBtn) inst.prevBtn.disabled = !isMulti;
+        if (inst.playBtn) {
+          inst.playBtn.disabled = !isMulti;
+          inst.playBtn.innerHTML = inst.playing ? '⏸ Pause' : '▶ Resume';
+          inst.playBtn.title = inst.playing ? 'Pause animation (Space)' : 'Resume animation (Space)';
+        }
+        if (inst.nextBtn) inst.nextBtn.disabled = !isMulti;
+        if (inst.scrubber) inst.scrubber.disabled = !isMulti;
+
+        if (inst.statusEl) {
+          if (!isMulti) {
+            inst.statusEl.textContent = 'STATIC';
+            inst.statusEl.className = 'md-gif-status is-paused';
+          } else if (inst.playing) {
+            inst.statusEl.textContent = 'PLAYING';
+            inst.statusEl.className = 'md-gif-status';
+          } else {
+            inst.statusEl.textContent = 'PAUSED';
+            inst.statusEl.className = 'md-gif-status is-paused';
+          }
+        }
+      },
+
+      togglePlay(playerId, ev) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        const inst = this.instances.get(playerId);
+        if (!inst || !inst.ready || !inst.gif || inst.gif.frames.length <= 1) return;
+
+        inst.playing = !inst.playing;
+        if (inst.playing) {
+          const delay = inst.gif.frames[inst.currentFrame].delayMs || 100;
+          inst.nextFrameAt = performance.now() + delay;
+          this.ensureTicker();
+        }
+        if (inst.stateKey) {
+          this.playbackStateCache.set(inst.stateKey, {
+            playing: inst.playing,
+            currentFrame: inst.currentFrame
+          });
+        }
+        this._syncControlsUi(inst);
+      },
+
+      stepFrame(playerId, delta, ev) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        const inst = this.instances.get(playerId);
+        if (!inst || !inst.ready || !inst.gif || inst.gif.frames.length <= 1) return;
+
+        inst.playing = false;
+        const total = inst.gif.frames.length;
+        const nextIdx = ((inst.currentFrame + delta) % total + total) % total;
+        this._renderFrame(inst, nextIdx);
+        this._syncControlsUi(inst);
+      },
+
+      seekTo(playerId, frameIndex) {
+        const inst = this.instances.get(playerId);
+        if (!inst || !inst.ready || !inst.gif || inst.gif.frames.length <= 1) return;
+
+        inst.playing = false;
+        const clamped = Math.max(0, Math.min(inst.gif.frames.length - 1, frameIndex));
+        this._renderFrame(inst, clamped);
+        this._syncControlsUi(inst);
+      },
+
+      retry(playerId, ev) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        const inst = this.instances.get(playerId);
+        if (!inst) return;
+        const key = this._cacheKey(inst.displayUrl, inst.localPath);
+        this.decodedCache.delete(key);
+        if (typeof App !== 'undefined' && App.imageCache) {
+          App.imageCache.delete(inst.displayUrl);
+          if (inst.localPath) App.imageCache.delete(inst.localPath);
+        }
+        this._startLoad(inst);
+      },
+
+      onAppModeChanged(mode) {
+        if (mode === 'edit') {
+          this._stopTicker();
+        } else {
+          const now = performance.now();
+          this.instances.forEach(inst => {
+            if (inst.ready && inst.playing) {
+              const frame = inst.gif.frames[inst.currentFrame];
+              inst.nextFrameAt = now + (frame ? frame.delayMs : 100);
+            }
+          });
+          this.ensureTicker();
+        }
+      },
+
+      ensureTicker() {
+        if (this._rafId !== null || document.hidden) return;
+        if (typeof App !== 'undefined' && App.mode === 'edit') return;
+
+        let anyPlaying = false;
+        this.instances.forEach(inst => {
+          if (inst.ready && inst.playing && inst.rootEl && inst.rootEl.isConnected) {
+            anyPlaying = true;
+          }
+        });
+        if (!anyPlaying) return;
+
+        const tick = (now) => {
+          this._rafId = null;
+          if (document.hidden || (typeof App !== 'undefined' && App.mode === 'edit')) return;
+
+          this._pruneDisconnected();
+          let keepRunning = false;
+
+          this.instances.forEach(inst => {
+            if (!inst.ready || !inst.playing || !inst.gif || inst.gif.frames.length <= 1) return;
+            keepRunning = true;
+
+            // Skip painting while hidden inside an inactive carousel slide
+            if (inst.rootEl.closest('.md-carousel-slide:not(.active)')) return;
+
+            // Skip painting while far outside viewport
+            const rect = inst.rootEl.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0 || rect.bottom < -240 || rect.top > window.innerHeight + 240) {
+              return;
+            }
+
+            if (now >= inst.nextFrameAt) {
+              const nextIdx = (inst.currentFrame + 1) % inst.gif.frames.length;
+              this._renderFrame(inst, nextIdx);
+              const delay = inst.gif.frames[nextIdx].delayMs || 100;
+              inst.nextFrameAt = now + Math.max(16, delay);
+            }
+          });
+
+          if (keepRunning) {
+            this._rafId = requestAnimationFrame(tick);
+          }
+        };
+
+        this._rafId = requestAnimationFrame(tick);
+      },
+
+      _stopTicker() {
+        if (this._rafId !== null) {
+          cancelAnimationFrame(this._rafId);
+          this._rafId = null;
+        }
       }
     };
 
@@ -8157,9 +9584,14 @@
 
         // 2. Extract and protect links and images
         const links = [];
-        s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+        s = s.replace(/!\[([^\]]*)\]\(([^)\n]+)\)/g, (_, alt, src) => {
           const id = links.length;
-          let rawSrc = (src || '').trim();
+          // Restore HTML entities escaped at the top of inline() so URLs with & or <...> resolve accurately
+          let rawSrc = (src || '')
+            .replace(/&amp;/g, '&')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .trim();
           const titleMatch = rawSrc.match(/\s+["']([^"']*)["']$/);
           let titleAttr = '';
           if (titleMatch) {
@@ -8171,7 +9603,45 @@
           }
           const resolved = App.resolveImageSrc(rawSrc);
           const safeAlt = escapeHtml(alt || '');
-          links.push(`<img src="${resolved.displayUrl}" data-local-src="${escapeHtml(resolved.localPath || '')}" alt="${safeAlt}"${titleAttr} class="markdown-img" onerror="App.onImageLoadError(this)">`);
+
+          if (App.isGifSrc(rawSrc)) {
+            const gifId = 'gif-' + Math.random().toString(36).substr(2, 9);
+            const fallbackName = (rawSrc.split('#')[0].split('?')[0].split(/[\\/]/).pop() || 'animation.gif');
+            const displayLabel = escapeHtml((alt || '').trim() || fallbackName);
+            const safeDisplayUrl = escapeHtml(resolved.displayUrl || '');
+            const safeLocalPath = escapeHtml(resolved.localPath || '');
+            links.push(
+              `<span class="md-gif-player" id="${gifId}" data-gif-src="${safeDisplayUrl}" data-gif-local-src="${safeLocalPath}" data-gif-alt="${safeAlt}"${titleAttr} tabindex="0">` +
+                `<span class="md-gif-header">` +
+                  `<span class="md-gif-title-group">` +
+                    `<span class="md-gif-badge">GIF</span>` +
+                    `<span class="md-gif-name" title="${displayLabel}">${displayLabel}</span>` +
+                  `</span>` +
+                  `<span class="md-gif-meta">` +
+                    `<span class="md-gif-status is-loading">LOADING</span>` +
+                    `<span class="md-gif-counter">-- / --</span>` +
+                  `</span>` +
+                `</span>` +
+                `<span class="md-gif-stage">` +
+                  `<canvas class="md-gif-canvas" aria-label="${safeAlt || displayLabel}"></canvas>` +
+                  `<img class="md-gif-fallback-img" alt="${safeAlt}"${titleAttr}>` +
+                  `<span class="md-gif-overlay"><span class="md-gif-spinner"></span><span>Loading GIF...</span></span>` +
+                `</span>` +
+                `<span class="md-gif-controls">` +
+                  `<span class="md-gif-btn-group">` +
+                    `<button type="button" class="md-gif-btn md-gif-btn-prev" onclick="GifPlayerManager.stepFrame('${gifId}', -1, event)" title="Previous frame (Left Arrow)" disabled>⏮ Prev</button>` +
+                    `<button type="button" class="md-gif-btn primary md-gif-btn-play" onclick="GifPlayerManager.togglePlay('${gifId}', event)" title="Pause / Resume (Space)" disabled>⏸ Pause</button>` +
+                    `<button type="button" class="md-gif-btn md-gif-btn-next" onclick="GifPlayerManager.stepFrame('${gifId}', 1, event)" title="Next frame (Right Arrow)" disabled>Next ⏭</button>` +
+                  `</span>` +
+                  `<span class="md-gif-scrubber-wrap">` +
+                    `<input type="range" class="md-gif-scrubber" min="0" max="0" value="0" aria-label="GIF frame scrubber" disabled>` +
+                  `</span>` +
+                `</span>` +
+              `</span>`
+            );
+          } else {
+            links.push(`<img src="${escapeHtml(resolved.displayUrl)}" data-local-src="${escapeHtml(resolved.localPath || '')}" alt="${safeAlt}"${titleAttr} class="markdown-img" onerror="App.onImageLoadError(this)">`);
+          }
           return `\x1aLINK${id}\x1a`;
         });
         s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, txt, url) => {
@@ -10622,7 +12092,7 @@
           this.app.previewEl.addEventListener('click', (e) => {
             if (Date.now() - (this._lastDoubleTapAt || 0) < 420) return;
             if (!this.isEnabled() || this.app.mode !== 'preview') return;
-            if (e.target.closest('button, a, input, select, .diagram-controls, .md-carousel-header, .md-carousel-footer')) return;
+            if (e.target.closest('button, a, input, select, .diagram-controls, .md-carousel-header, .md-carousel-footer, .md-gif-player, .md-gif-controls')) return;
             const block = e.target.closest('[data-line]');
             if (block) {
               if (this.mode === 'VISUAL') {
@@ -10648,7 +12118,7 @@
               tapActive = false;
               return;
             }
-            if (e.target.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, button, a, input, select, .code-copy-btn')) {
+            if (e.target.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, .md-gif-player, .md-gif-controls, button, a, input, select, .code-copy-btn')) {
               tapActive = false;
               return;
             }
@@ -10672,7 +12142,7 @@
             }
             tapActive = false;
             if (this.app.mode !== 'preview') return;
-            if (e.target.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, button, a, input, select, .code-copy-btn')) return;
+            if (e.target.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, .md-gif-player, .md-gif-controls, button, a, input, select, .code-copy-btn')) return;
 
             const block = e.target.closest('[data-line]');
             if (!block) return;
@@ -10785,7 +12255,7 @@
             if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
             const parent = node.parentElement;
             if (!parent) return NodeFilter.FILTER_REJECT;
-            if (parent.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, .md-carousel-slide:not(.active), .code-box-header, .code-line-numbers, button, svg, script, style')) {
+            if (parent.closest('.diagram-card, .md-carousel-header, .md-carousel-footer, .md-carousel-slide:not(.active), .md-gif-player, .code-box-header, .code-line-numbers, button, svg, script, style')) {
               return NodeFilter.FILTER_REJECT;
             }
             return NodeFilter.FILTER_ACCEPT;
@@ -12707,7 +14177,10 @@
           } else if (state.originalHtml) {
             this.app.previewEl.innerHTML = state.originalHtml;
           }
-          // Re-init diagram pan zoom & TOC if needed
+          // Re-init diagram pan zoom, GIF players & TOC if needed
+          if (typeof GifPlayerManager !== 'undefined') {
+            GifPlayerManager.initAll(this.app.previewEl);
+          }
           if (typeof DiagramPanZoom !== 'undefined') {
             DiagramPanZoom.initAll(this.app.previewEl);
           }
@@ -12807,9 +14280,9 @@
           state.originalHtml = this.app.previewEl.innerHTML;
         }
 
-        // Collect translatable block elements: h1-h6, p, li, blockquote > p (skip code, pre, svg, diagrams)
+        // Collect translatable block elements: h1-h6, p, li, blockquote > p (skip code, pre, svg, diagrams, gif players)
         const translatables = Array.from(this.app.previewEl.querySelectorAll('h1, h2, h3, h4, h5, h6, p, li, blockquote > p')).filter(el => {
-          return !el.closest('pre') && !el.closest('code') && !el.closest('.mermaid') && !el.closest('.nexus-graph') && el.textContent.trim().length > 0;
+          return !el.closest('pre') && !el.closest('code') && !el.closest('.mermaid') && !el.closest('.nexus-graph') && !el.closest('.md-gif-player') && !el.querySelector('.md-gif-player') && el.textContent.trim().length > 0;
         });
 
         let done = 0;
@@ -12874,7 +14347,10 @@
           state.statusText = `Viewing translation (${state.targetLang})`;
         }
 
-        // Re-init diagram pan zoom and TOC if needed
+        // Re-init diagram pan zoom, GIF players and TOC if needed
+        if (typeof GifPlayerManager !== 'undefined') {
+          GifPlayerManager.initAll(this.app.previewEl);
+        }
         if (typeof DiagramPanZoom !== 'undefined') {
           DiagramPanZoom.initAll(this.app.previewEl);
         }
@@ -13643,6 +15119,9 @@
             bubble.innerHTML = `<div class="markdown-body">${renderedHtml}</div>`;
             if (typeof CarouselManager !== 'undefined') {
               CarouselManager.initAll(bubble);
+            }
+            if (typeof GifPlayerManager !== 'undefined') {
+              GifPlayerManager.initAll(bubble);
             }
           }
 
@@ -16483,6 +17962,9 @@
               }
               break;
             case 'image_data':
+              if (typeof GifPlayerManager !== 'undefined') {
+                GifPlayerManager.handleIpcImageData(data);
+              }
               if (data.path && data.content) {
                 this.handleImageData(data.path, data.content);
               }
@@ -16920,6 +18402,29 @@
 
       imageCache: new Map(),
 
+      isGifSrc(rawSrc) {
+        if (!rawSrc) return false;
+        let s = String(rawSrc).trim();
+        if ((s.startsWith('<') && s.endsWith('>')) ||
+            (s.startsWith('"') && s.endsWith('"')) ||
+            (s.startsWith("'") && s.endsWith("'"))) {
+          s = s.slice(1, -1).trim();
+        }
+        if (/^data:image\/gif[;,]/i.test(s)) return true;
+        const noQuery = s.split('#')[0].split('?')[0];
+        if (/\.gif$/i.test(noQuery)) return true;
+        if (/^asset:/i.test(s)) {
+          const m = s.match(/[?&]path=([^&#]+)/i);
+          if (m) {
+            try {
+              const decoded = decodeURIComponent(m[1]).split('#')[0].split('?')[0];
+              if (/\.gif$/i.test(decoded)) return true;
+            } catch (_) {}
+          }
+        }
+        return false;
+      },
+
       resolveImageSrc(rawSrc) {
         if (!rawSrc) return { displayUrl: '', localPath: '' };
         let trimmed = rawSrc.trim();
@@ -16929,15 +18434,18 @@
           trimmed = trimmed.slice(1, -1).trim();
         }
 
-        // 1. Web URLs or Data URIs or already custom protocol
-        if (/^(https?:|data:|blob:|asset:)/i.test(trimmed)) {
+        // 1. Web URLs, Content URIs, Data URIs, Blob URIs, or already custom protocol
+        if (/^(https?:|data:|blob:|asset:|content:)/i.test(trimmed)) {
           return { displayUrl: trimmed, localPath: '' };
         }
+
+        // Strip query/hash for local filesystem path resolution
+        const localRaw = trimmed.split('#')[0].split('?')[0];
 
         // 2. Base directory from currently active file
         const currentFile = this.files && this.files[this.activeFileIndex];
         let baseDir = '';
-        if (currentFile && currentFile.path) {
+        if (currentFile && currentFile.path && !/^content:/i.test(currentFile.path)) {
           const normCurrent = this.cleanPath(currentFile.path);
           const lastSlash = normCurrent.lastIndexOf('/');
           if (lastSlash >= 0) {
@@ -16946,7 +18454,7 @@
         }
 
         // 3. Resolve absolute path
-        const clean = this.cleanPath(trimmed);
+        const clean = this.cleanPath(localRaw);
         let fullPath = clean;
 
         const isWindowsAbs = /^[a-zA-Z]:\//.test(clean) || clean.startsWith('//');
@@ -17163,6 +18671,9 @@
         if (typeof VirtualCodeView !== 'undefined') {
           VirtualCodeView.destroy();
         }
+        if (typeof GifPlayerManager !== 'undefined') {
+          GifPlayerManager.destroyAll(this.previewEl);
+        }
 
         if (fileType === 'json') {
           if (this.structuredViewMode === 'tree') {
@@ -17229,6 +18740,11 @@
         // Initialize Interactive Carousels
         if (typeof CarouselManager !== 'undefined') {
           CarouselManager.initAll(this.previewEl);
+        }
+
+        // Initialize Interactive GIF Players
+        if (typeof GifPlayerManager !== 'undefined') {
+          GifPlayerManager.initAll(this.previewEl);
         }
 
         // Initialize Dynamic Box Flowcharts (nexus-graph style)
@@ -18703,6 +20219,10 @@
             this.statusModeEl.innerText = 'MODE: EDIT';
           }
           EditorGutter.update(this.editorEl, this.lineNumbersEl, info.count, true);
+        }
+
+        if (typeof GifPlayerManager !== 'undefined') {
+          GifPlayerManager.onAppModeChanged(mode);
         }
       },
 
